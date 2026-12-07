@@ -1,0 +1,3564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#050810">
+<meta name="description" content="光电效应虚拟仿真实验 —— 一个可交互、可对话、可评估的轻量化 H5 物理实验平台（AI 驱动，离线可用）">
+<title>光电效应 · AI 虚拟仿真实验平台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23070c18'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%2359e6ff'/%3E%3Cellipse cx='32' cy='32' rx='26' ry='10' fill='none' stroke='%237b61ff' stroke-width='3'/%3E%3Cellipse cx='32' cy='32' rx='26' ry='10' fill='none' stroke='%2359e6ff' stroke-width='3' transform='rotate(60 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='26' ry='10' fill='none' stroke='%2322d3a6' stroke-width='3' transform='rotate(120 32 32)'/%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   光电效应 · AI 虚拟仿真实验平台 — 样式表
+   设计：深色实验舱风格，青/紫/绿三色强调，玻璃拟态卡片
+   ============================================================ */
+
+:root{
+  --bg:#050810;
+  --bg2:#070c18;
+  --card:rgba(255,255,255,.045);
+  --card2:rgba(255,255,255,.028);
+  --line:rgba(140,170,220,.16);
+  --line2:rgba(140,170,220,.28);
+  --txt:#e9f0ff;
+  --txt2:#9fb0cc;
+  --txt3:#6b7c99;
+  --cy:#59e6ff;
+  --vi:#7b61ff;
+  --gr:#22d3a6;
+  --or:#ffb020;
+  --rd:#ff5a72;
+  --r:16px;
+  --rs:10px;
+  --shadow:0 18px 50px -18px rgba(0,0,0,.9);
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.6;overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+sub,sup{font-size:.72em}
+b{font-weight:600}
+
+/* 背景光晕 */
+.aura{position:fixed;border-radius:50%;filter:blur(90px);opacity:.5;pointer-events:none;z-index:0}
+.a1{width:52vw;height:52vw;left:-14vw;top:-18vw;background:radial-gradient(circle,#1b3a6b 0%,rgba(12,30,60,0) 70%)}
+.a2{width:46vw;height:46vw;right:-12vw;bottom:-16vw;background:radial-gradient(circle,#2a1f5e 0%,rgba(20,12,50,0) 70%)}
+
+/* ================= 布局 ================= */
+.app{position:relative;z-index:1;display:flex;flex-direction:column;height:100dvh}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 16px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(10,16,30,.92),rgba(6,10,20,.7));
+  backdrop-filter:blur(14px);flex:0 0 auto;
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{width:38px;height:38px;flex:0 0 auto;display:grid;place-items:center;
+  border-radius:12px;background:radial-gradient(circle at 30% 25%,rgba(89,230,255,.22),rgba(123,97,255,.12));
+  border:1px solid rgba(89,230,255,.28);box-shadow:0 0 22px -4px rgba(89,230,255,.45)}
+.logo svg{width:26px;height:26px;animation:spin 24s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.brand-txt{min-width:0}
+.brand-txt h1{margin:0;font-size:16px;letter-spacing:.4px;font-weight:700;
+  background:linear-gradient(90deg,#dff3ff,#9fd8ff 45%,#b9a8ff);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-txt p{margin:1px 0 0;font-size:11.5px;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:4px 10px;border-radius:99px;
+  border:1px solid var(--line);color:var(--txt2);background:rgba(255,255,255,.03);white-space:nowrap}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--gr);box-shadow:0 0 8px var(--gr)}
+.pill.ok i{animation:pulse 2s ease-in-out infinite}
+.pill.warn i{background:var(--or);box-shadow:0 0 8px var(--or)}
+@keyframes pulse{50%{opacity:.35}}
+.icon-btn{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  color:var(--txt2);font-size:14px;cursor:pointer;display:grid;place-items:center;transition:.18s;line-height:1}
+.icon-btn:hover{color:var(--txt);border-color:var(--line2);background:rgba(89,230,255,.1)}
+.icon-btn.off{opacity:.42}
+
+.layout{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.62fr) minmax(350px,.98fr);
+  gap:12px;padding:12px;overflow:hidden}
+.col{min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px}
+.col-stage{overflow:hidden}
+.col-side{overflow:hidden}
+
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+  border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+
+.foot{flex:0 0 auto;display:flex;justify-content:space-between;gap:10px;padding:6px 16px 8px;
+  font-size:11px;color:#4b5a75;border-top:1px solid rgba(120,150,200,.08)}
+.foot-r{color:#3f4c63}
+
+/* ================= 实验台 ================= */
+.stage-card{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.stage-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;
+  border-bottom:1px solid rgba(120,150,200,.1);flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:3px 9px;border-radius:8px;
+  background:rgba(89,230,255,.06);border:1px solid rgba(89,230,255,.16);color:var(--txt2)}
+.chip b{color:#8ee9ff;font-weight:600;font-size:11px;letter-spacing:.3px}
+.chip i{font-style:normal;color:var(--txt);font-variant-numeric:tabular-nums;font-family:ui-monospace,"SF Mono",Consolas,monospace}
+.chip.hot{background:rgba(255,176,32,.08);border-color:rgba(255,176,32,.3)}
+.chip.hot b{color:var(--or)}
+.chip.off i{color:var(--txt3)}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:var(--gr);letter-spacing:.5px}
+.live i{width:5px;height:5px;border-radius:50%;background:var(--gr);box-shadow:0 0 7px var(--gr);animation:pulse 1.6s infinite}
+
+.stage-body{position:relative;flex:1 1 auto;min-height:150px;overflow:hidden}
+#stage{display:block;width:100%;height:100%}
+.stage-caption{position:absolute;left:10px;bottom:8px;font-size:11px;color:#7d8ea8;
+  background:rgba(5,9,18,.62);padding:2px 8px;border-radius:6px;border:1px solid rgba(120,150,200,.14);
+  font-variant-numeric:tabular-nums;pointer-events:none;max-width:calc(100% - 20px);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.stage-tip{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);font-size:11.5px;color:#8fd8ff;
+  background:rgba(9,26,45,.86);border:1px solid rgba(89,230,255,.3);padding:4px 12px;border-radius:99px;
+  white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;transition:.4s;opacity:0;pointer-events:none}
+.stage-tip.show{opacity:1}
+.stage-toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-14px);opacity:0;transition:.32s;
+  background:rgba(8,20,36,.94);border:1px solid rgba(89,230,255,.4);color:#d8f3ff;font-size:12.5px;
+  padding:6px 16px;border-radius:99px;pointer-events:none;box-shadow:0 10px 30px -10px #000;max-width:90%;text-align:center}
+.stage-toast.show{opacity:1;transform:translate(-50%,0)}
+.stage-toast.bad{border-color:rgba(255,90,114,.5);color:#ffd7dd}
+
+.stage-bottom{display:flex;align-items:center;gap:16px;padding:8px 14px;border-top:1px solid rgba(120,150,200,.1);
+  background:rgba(4,8,16,.4);flex-wrap:wrap}
+.meter-wrap{flex:0 0 auto;width:118px;height:56px}
+#meter{display:block;width:100%;height:100%}
+.readout{min-width:78px}
+.rd-val{display:flex;align-items:baseline;gap:4px;font-family:ui-monospace,"SF Mono",Consolas,monospace}
+.rd-val span{font-size:21px;font-weight:600;color:#9ff3ff;letter-spacing:.5px;text-shadow:0 0 16px rgba(89,230,255,.5);font-variant-numeric:tabular-nums}
+.rd-val em{font-size:11px;color:var(--txt3);font-style:normal}
+.rd-lbl{font-size:10.5px;color:var(--txt3);margin-top:-2px}
+.rec-state{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:var(--txt2);
+  padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);max-width:100%}
+.rec-state .dot{width:7px;height:7px;border-radius:50%;background:var(--or);box-shadow:0 0 8px var(--or);flex:0 0 auto}
+.rec-state.ok{border-color:rgba(34,211,166,.4);color:#8ef2d3}
+.rec-state.ok .dot{background:var(--gr);box-shadow:0 0 8px var(--gr)}
+.rec-state.bad{border-color:rgba(255,90,114,.4);color:#ffc2cb}
+.rec-state.bad .dot{background:var(--rd);box-shadow:0 0 8px var(--rd)}
+
+/* ================= 控制台 ================= */
+.deck{flex:0 0 auto;padding:12px 14px 10px}
+.deck-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.ctrl{min-width:0}
+.ctrl-mat{grid-column:1/-1}
+.ctrl-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:5px}
+.ctrl-head label{font-size:12px;color:var(--txt2);font-weight:500;letter-spacing:.2px}
+.ctrl-head .val{font-size:12.5px;color:#8ee9ff;font-variant-numeric:tabular-nums;
+  font-family:ui-monospace,"SF Mono",Consolas,monospace}
+.ctrl-head .hint{font-size:10.5px;color:var(--txt3)}
+
+.mat-chips{display:flex;gap:6px;flex-wrap:wrap}
+.mat-chip{padding:4px 11px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.03);
+  color:var(--txt2);font-size:12px;cursor:pointer;transition:.16s;display:inline-flex;align-items:center;gap:5px}
+.mat-chip:hover{border-color:var(--line2);color:var(--txt)}
+.mat-chip.on{border-color:rgba(89,230,255,.65);color:#d5f6ff;background:rgba(89,230,255,.14);box-shadow:0 0 18px -6px rgba(89,230,255,.7)}
+.mat-chip s{width:6px;height:6px;border-radius:2px;display:inline-block;text-decoration:none}
+
+/* 滑块 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer;display:block;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;
+  background:linear-gradient(90deg,rgba(123,97,255,.85),rgba(89,230,255,.85));
+  border:1px solid rgba(255,255,255,.1)}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;
+  background:linear-gradient(90deg,rgba(123,97,255,.85),rgba(89,230,255,.85))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff,#7fe6ff 55%,#3aa0d0);
+  border:1px solid rgba(255,255,255,.85);margin-top:-6px;box-shadow:0 0 12px rgba(89,230,255,.9);transition:.12s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;border:1px solid #fff;
+  background:radial-gradient(circle at 35% 30%,#fff,#7fe6ff 55%,#3aa0d0);box-shadow:0 0 12px rgba(89,230,255,.9)}
+input#rngLambda::-webkit-slider-runnable-track{background:linear-gradient(90deg,
+  #6a2fd0 0%,#8b2fd0 14%,#3b3bd0 22%,#2f7bd0 32%,#2fd0b0 42%,#7bd02f 52%,#d0d02f 64%,#d08b2f 78%,#c03a2f 100%)}
+input#rngLambda::-moz-range-track{background:linear-gradient(90deg,
+  #6a2fd0 0%,#8b2fd0 14%,#3b3bd0 22%,#2f7bd0 32%,#2fd0b0 42%,#7bd02f 52%,#d0d02f 64%,#d08b2f 78%,#c03a2f 100%)}
+input#rngVolt::-webkit-slider-runnable-track{background:linear-gradient(90deg,#ff5a72 0%,#7b61ff 38%,#4b5a75 62%,#22d3a6 100%)}
+input#rngVolt::-moz-range-track{background:linear-gradient(90deg,#ff5a72 0%,#7b61ff 38%,#4b5a75 62%,#22d3a6 100%)}
+input#rngIntensity::-webkit-slider-runnable-track{background:linear-gradient(90deg,rgba(255,176,32,.25),#ffb020)}
+input#rngIntensity::-moz-range-track{background:linear-gradient(90deg,rgba(255,176,32,.25),#ffb020)}
+.scale{display:flex;justify-content:space-between;font-size:10px;color:#4e5c74;margin-top:1px}
+.scale .uv{color:#a58bff}
+.scale .ir{color:#ff7a6a}
+
+.btn-row{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.mini{padding:3px 9px;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  color:var(--txt2);font-size:11px;cursor:pointer;transition:.15s;font-variant-numeric:tabular-nums}
+.mini:hover{border-color:rgba(89,230,255,.5);color:#cdf3ff;background:rgba(89,230,255,.1)}
+.mini:active{transform:translateY(1px)}
+
+.deck-actions{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(120,150,200,.1);flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:9px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt2);font-size:12.5px;
+  transition:.18s;font-family:inherit;white-space:nowrap}
+.btn .ico{font-size:13px;line-height:1}
+.btn:hover{border-color:var(--line2);color:var(--txt);background:rgba(255,255,255,.08)}
+.btn.primary{border-color:rgba(89,230,255,.55);color:#06222e;font-weight:600;
+  background:linear-gradient(180deg,#8ceeff,#40c8e8);box-shadow:0 6px 20px -8px rgba(89,230,255,.9)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.primary:disabled{opacity:.42;filter:grayscale(.5);cursor:not-allowed;box-shadow:none}
+.btn.ai{border-color:rgba(123,97,255,.55);color:#d9d0ff;background:linear-gradient(180deg,rgba(123,97,255,.28),rgba(123,97,255,.12))}
+.btn.ai:hover{background:rgba(123,97,255,.34)}
+.btn.wide{width:100%;justify-content:center;margin-top:10px;padding:9px}
+
+/* ================= 右侧面板 ================= */
+.side-card{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.tabs{position:relative;display:flex;gap:2px;padding:8px 8px 0;border-bottom:1px solid var(--line);flex:0 0 auto}
+.tab{flex:1;padding:8px 4px;border:0;background:transparent;color:var(--txt3);font-size:12.5px;cursor:pointer;
+  border-radius:9px 9px 0 0;transition:.18s;font-family:inherit;white-space:nowrap}
+.tab:hover{color:var(--txt2);background:rgba(255,255,255,.03)}
+.tab.active{color:#bfefff;background:rgba(89,230,255,.09)}
+.tab-ink{position:absolute;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,#59e6ff,#7b61ff);
+  transition:.28s cubic-bezier(.4,1.3,.5,1);box-shadow:0 0 10px rgba(89,230,255,.8)}
+.panes{flex:1 1 auto;min-height:0;position:relative;overflow:hidden}
+.pane{position:absolute;inset:0;overflow-y:auto;padding:10px 12px 14px;display:none;flex-direction:column;gap:9px;
+  scrollbar-width:thin;scrollbar-color:rgba(120,150,200,.35) transparent}
+.pane > *{flex:0 0 auto}
+.pane > .messages{flex:1 1 auto}
+.pane.active{display:flex}
+.pane::-webkit-scrollbar,.messages::-webkit-scrollbar,.taskbar-list::-webkit-scrollbar,
+.table-wrap::-webkit-scrollbar{width:6px;height:6px}
+.pane::-webkit-scrollbar-thumb,.messages::-webkit-scrollbar-thumb,.taskbar-list::-webkit-scrollbar-thumb,
+.table-wrap::-webkit-scrollbar-thumb{background:rgba(120,150,200,.3);border-radius:9px}
+
+/* 任务条 */
+.taskbar{flex:0 0 auto;border:1px solid rgba(123,97,255,.28);border-radius:12px;
+  background:linear-gradient(180deg,rgba(123,97,255,.14),rgba(123,97,255,.05));overflow:hidden}
+.taskbar-head{display:flex;justify-content:space-between;align-items:center;padding:7px 11px;font-size:12px;color:#cfc4ff}
+.task-progress{font-size:11px;color:#a595ff;font-variant-numeric:tabular-nums;
+  border:1px solid rgba(123,97,255,.4);padding:0 7px;border-radius:99px}
+.taskbar-list{display:flex;flex-direction:column;max-height:132px;overflow-y:auto;padding:0 4px 6px}
+.task-i{display:flex;gap:8px;align-items:flex-start;padding:4px 7px;border-radius:8px;font-size:11.5px;color:var(--txt3);
+  transition:.2s;cursor:pointer}
+.task-i:hover{background:rgba(255,255,255,.04);color:var(--txt2)}
+.task-i .tick{width:14px;height:14px;flex:0 0 auto;border-radius:50%;border:1px solid rgba(160,180,215,.4);
+  display:grid;place-items:center;font-size:9px;margin-top:2px;color:transparent}
+.task-i.done{color:#7fe9c8}
+.task-i.done .tick{background:rgba(34,211,166,.22);border-color:rgba(34,211,166,.6);color:#22d3a6}
+.task-i.cur{color:#cdefff;background:rgba(89,230,255,.08)}
+.task-i.cur .tick{border-color:rgba(89,230,255,.8);box-shadow:0 0 10px -2px rgba(89,230,255,.9)}
+
+/* 消息 */
+.messages{flex:1 1 auto;min-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:2px 1px 4px;
+  scrollbar-width:thin}
+.msg{display:flex;gap:7px;max-width:100%;animation:msgIn .26s ease both}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}}
+.msg .av{width:24px;height:24px;flex:0 0 auto;border-radius:8px;display:grid;place-items:center;font-size:12px;
+  background:linear-gradient(160deg,rgba(123,97,255,.4),rgba(89,230,255,.22));border:1px solid rgba(123,97,255,.4)}
+.msg.me .av{background:linear-gradient(160deg,rgba(34,211,166,.35),rgba(89,230,255,.15));border-color:rgba(34,211,166,.4)}
+.bubble{padding:7px 11px;border-radius:12px;font-size:12.8px;line-height:1.72;min-width:0;max-width:calc(100% - 32px);
+  background:rgba(255,255,255,.055);border:1px solid rgba(140,170,220,.14);word-break:break-word}
+.msg.me{flex-direction:row-reverse}
+.msg.me .bubble{background:linear-gradient(180deg,rgba(34,211,166,.16),rgba(34,211,166,.07));
+  border-color:rgba(34,211,166,.3)}
+.bubble h4{margin:0 0 3px;font-size:12.5px;color:#9cecff;font-weight:600}
+.bubble ul{margin:3px 0;padding-left:15px}
+.bubble li{margin:1px 0}
+.bubble code{background:rgba(89,230,255,.13);color:#8ff0ff;padding:0 4px;border-radius:4px;
+  font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+.bubble .k{color:#ffd98a;font-weight:600}
+.bubble .hl{color:#8ff0ff;font-weight:600}
+.bubble .warn{color:#ffb0ba}
+.bubble .ok{color:#8ef2d3}
+.bubble .fx{display:block;text-align:center;margin:5px 0;padding:5px 8px;border-radius:8px;
+  background:rgba(123,97,255,.13);border:1px solid rgba(123,97,255,.25);color:#dcd2ff;
+  font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.bubble .act{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.bubble .act button{padding:3px 10px;border-radius:7px;border:1px solid rgba(89,230,255,.45);
+  background:rgba(89,230,255,.12);color:#bdf0ff;font-size:11.5px;cursor:pointer;font-family:inherit}
+.bubble .act button:hover{background:rgba(89,230,255,.24)}
+.bubble .q-opts{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.bubble .q-opts button{padding:4px 10px;border-radius:8px;border:1px solid var(--line2);background:rgba(255,255,255,.06);
+  color:var(--txt2);font-size:11.5px;cursor:pointer;font-family:inherit;text-align:left}
+.bubble .q-opts button:hover{border-color:rgba(89,230,255,.6);color:#cdf3ff}
+.typing{display:inline-flex;gap:3px;align-items:center;height:14px}
+.typing i{width:5px;height:5px;border-radius:50%;background:#7fb6d8;animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.18s}
+.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+.quick{flex:0 0 auto;display:flex;gap:5px;overflow-x:auto;padding:1px 0 3px;scrollbar-width:none}
+.quick::-webkit-scrollbar{display:none}
+.quick button{flex:0 0 auto;padding:4px 10px;border-radius:99px;border:1px solid rgba(123,97,255,.35);
+  background:rgba(123,97,255,.1);color:#c9bfff;font-size:11px;cursor:pointer;transition:.16s;font-family:inherit}
+.quick button:hover{background:rgba(123,97,255,.24);color:#e6e0ff}
+.composer{flex:0 0 auto;display:flex;gap:6px;align-items:center}
+.composer input{flex:1;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);color:var(--txt);font-size:12.5px;font-family:inherit;outline:none;transition:.2s}
+.composer input:focus{border-color:rgba(89,230,255,.55);background:rgba(89,230,255,.07);box-shadow:0 0 0 3px rgba(89,230,255,.1)}
+.composer input::placeholder{color:#5a6a83}
+.send{width:36px;height:36px;flex:0 0 auto;border-radius:10px;border:1px solid rgba(89,230,255,.5);
+  background:linear-gradient(180deg,#8ceeff,#40c8e8);color:#06222e;font-size:14px;cursor:pointer;transition:.18s}
+.send:hover{filter:brightness(1.1)}
+.send:active{transform:scale(.94)}
+
+/* ================= 数据页 ================= */
+.sect-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.sect-head h3{margin:0;font-size:12.5px;color:#b9cbe8;font-weight:600;letter-spacing:.3px}
+.sect-head h3::before{content:"";display:inline-block;width:3px;height:11px;border-radius:2px;margin-right:6px;
+  background:linear-gradient(180deg,#59e6ff,#7b61ff);vertical-align:-1px}
+.sect-tools{display:flex;gap:5px}
+.table-wrap{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:190px;background:rgba(4,8,16,.35)}
+.data-table{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+.data-table th{position:sticky;top:0;background:#0b1424;color:var(--txt3);font-weight:500;text-align:left;
+  padding:5px 7px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:10.5px;z-index:1}
+.data-table td{padding:4px 7px;border-bottom:1px solid rgba(120,150,200,.08);color:var(--txt2);white-space:nowrap;
+  font-family:ui-monospace,Consolas,monospace}
+.data-table tr:last-child td{border-bottom:0}
+.data-table tbody tr:hover td{background:rgba(89,230,255,.05);color:var(--txt)}
+.data-table .del{cursor:pointer;color:#6b7c99;padding:0 3px}
+.data-table .del:hover{color:var(--rd)}
+.q-badge{padding:0 6px;border-radius:99px;font-size:10px;font-family:inherit}
+.q-good{background:rgba(34,211,166,.16);color:#5fe0b5;border:1px solid rgba(34,211,166,.3)}
+.q-mid{background:rgba(255,176,32,.14);color:#ffc65c;border:1px solid rgba(255,176,32,.3)}
+.q-bad{background:rgba(255,90,114,.14);color:#ff8f9f;border:1px solid rgba(255,90,114,.3)}
+.empty{padding:16px 12px;text-align:center;color:var(--txt3);font-size:11.5px;line-height:1.7}
+.chart{width:100%;height:132px;display:block;border:1px solid var(--line);border-radius:10px;
+  background:rgba(4,8,16,.4)}
+.chart.tall{height:168px}
+.fit-result{border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:rgba(4,8,16,.35);
+  font-size:11.5px;color:var(--txt2)}
+.fit-empty{color:var(--txt3);font-size:11.5px;text-align:center;padding:4px}
+.fit-row{display:flex;justify-content:space-between;gap:8px;padding:2px 0;font-variant-numeric:tabular-nums}
+.fit-row b{color:#8ff0ff;font-family:ui-monospace,Consolas,monospace;font-weight:600}
+.fit-row .err{font-size:10.5px;color:var(--txt3)}
+.err-good{color:#5fe0b5!important}
+.err-mid{color:#ffc65c!important}
+.err-bad{color:#ff8f9f!important}
+
+.eval-box{display:flex;flex-direction:column;gap:8px}
+.eval-score{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;
+  border:1px solid rgba(123,97,255,.3);background:linear-gradient(135deg,rgba(123,97,255,.16),rgba(89,230,255,.08))}
+.eval-num{font-size:30px;font-weight:700;line-height:1;font-family:ui-monospace,Consolas,monospace;
+  background:linear-gradient(180deg,#9ff3ff,#7b61ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eval-num small{font-size:12px;color:var(--txt3);-webkit-text-fill-color:var(--txt3)}
+.eval-meta{flex:1;min-width:0}
+.eval-grade{font-size:12.5px;color:#cdefff;font-weight:600}
+.eval-sub{font-size:10.5px;color:var(--txt3)}
+.dim{padding:6px 0;border-bottom:1px dashed rgba(120,150,200,.12)}
+.dim:last-child{border-bottom:0}
+.dim-top{display:flex;justify-content:space-between;font-size:11.5px;color:var(--txt2);margin-bottom:3px}
+.dim-top b{color:#9ff3ff;font-variant-numeric:tabular-nums}
+.bar{height:4px;border-radius:99px;background:rgba(120,150,200,.18);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#59e6ff,#7b61ff);transition:width .6s}
+.dim p{margin:3px 0 0;font-size:11px;color:var(--txt3);line-height:1.6}
+
+/* 原理页 */
+.formula-card{padding:10px 14px;border-radius:12px;border:1px solid rgba(123,97,255,.28);
+  background:linear-gradient(180deg,rgba(123,97,255,.14),rgba(123,97,255,.04));text-align:center}
+.f-line{font-family:ui-monospace,Consolas,monospace;font-size:15px;color:#dcd2ff;margin:2px 0}
+.f-line.sub{font-size:13px;color:#a99cff}
+.f-note{margin-top:7px;font-size:10.5px;color:var(--txt3);text-align:left;line-height:1.65}
+.model-note{font-size:11.5px;color:var(--txt3);line-height:1.75}
+.model-note p{margin:0 0 7px}
+.model-note b{color:#b9cbe8}
+
+/* 设置页 */
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 2px;
+  font-size:12px;color:var(--txt2);cursor:pointer;border-bottom:1px solid rgba(120,150,200,.08)}
+.switch-row input{display:none}
+.switch-row i{width:36px;height:20px;border-radius:99px;background:rgba(120,150,200,.25);position:relative;
+  transition:.22s;flex:0 0 auto}
+.switch-row i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;
+  background:#8fa3c0;transition:.22s}
+.switch-row input:checked + i{background:rgba(89,230,255,.45)}
+.switch-row input:checked + i::after{left:18px;background:#c9f6ff;box-shadow:0 0 10px rgba(89,230,255,.9)}
+.field{display:flex;flex-direction:column;gap:3px;margin:6px 0}
+.field label{font-size:11px;color:var(--txt3)}
+.field input{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  color:var(--txt);font-size:11.5px;font-family:ui-monospace,Consolas,monospace;outline:none}
+.field input:focus{border-color:rgba(89,230,255,.5)}
+.set-note{font-size:11px;color:var(--txt3);line-height:1.7;margin:0}
+.set-note.key-note{border-left:2px solid rgba(89,230,255,.35);padding:4px 0 4px 8px;margin:2px 0 4px}
+.seg{display:flex;gap:4px;background:rgba(255,255,255,.04);border:1px solid var(--line);
+  border-radius:10px;padding:3px}
+.seg button{flex:1;padding:6px 4px;border:0;border-radius:8px;background:transparent;color:var(--txt3);
+  font-size:11.5px;cursor:pointer;font-family:inherit;transition:.18s;white-space:nowrap}
+.seg button:hover{color:var(--txt2);background:rgba(255,255,255,.05)}
+.seg button.on{background:rgba(89,230,255,.16);color:#cdf3ff;box-shadow:0 0 14px -6px rgba(89,230,255,.9)}
+.llm-status{font-size:11px;color:var(--txt3);min-height:16px;line-height:1.6}
+
+/* 弹窗 / 提示 */
+.modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:18px;
+  background:rgba(3,6,12,.72);backdrop-filter:blur(6px)}
+.modal.show{display:grid}
+.modal-card{width:min(560px,100%);max-height:82vh;overflow:auto;border-radius:16px;border:1px solid var(--line2);
+  background:linear-gradient(180deg,#0d1728,#080e19);box-shadow:0 30px 80px -20px #000;animation:msgIn .24s ease both}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;
+  border-bottom:1px solid var(--line);position:sticky;top:0;background:#0d1728}
+.modal-head h2{margin:0;font-size:14.5px;color:#cdefff}
+.modal-body{padding:12px 16px 18px;font-size:12.3px;color:var(--txt2);line-height:1.85}
+.modal-body p{margin:0 0 9px}
+.modal-body b{color:#9cecff}
+.modal-body code{background:rgba(89,230,255,.14);color:#8ff0ff;padding:0 5px;border-radius:4px;font-size:11.5px}
+
+.toast-wrap{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;display:flex;
+  flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
+.toast{padding:8px 18px;border-radius:99px;font-size:12.5px;color:#dff4ff;
+  background:rgba(10,22,40,.96);border:1px solid rgba(89,230,255,.4);box-shadow:0 14px 40px -12px #000;
+  animation:toastIn .3s ease both;text-align:center}
+.toast.bad{border-color:rgba(255,90,114,.55);color:#ffd7dd}
+.toast.good{border-color:rgba(34,211,166,.55);color:#c8ffe9}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px) scale(.96)}}
+.toast.out{animation:toastOut .3s ease both}
+@keyframes toastOut{to{opacity:0;transform:translateY(-6px) scale(.97)}}
+
+/* ================= 响应式 ================= */
+@media (max-width:1080px){
+  .layout{grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr);gap:10px;padding:10px}
+  .brand-txt p{display:none}
+}
+@media (max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100dvh}
+  .layout{display:flex;flex-direction:column;overflow:visible;padding:10px;gap:10px}
+  .col{overflow:visible}
+  .col-stage{order:1}
+  .col-side{order:2}
+  .stage-body{min-height:210px;height:34vh;max-height:330px}
+  .stage-card{flex:0 0 auto}
+  .side-card{min-height:520px;height:auto}
+  .panes{min-height:430px;position:relative}
+  .pane{position:absolute}
+  .brand-txt h1{font-size:14px}
+  .pill{display:none}
+  .foot{font-size:10px;flex-direction:column;gap:2px}
+  .deck-grid{grid-template-columns:1fr}
+  .ctrl-mat{grid-column:auto}
+  .stage-bottom{gap:10px;padding:8px 10px}
+  .rec-state{width:100%;margin-left:0}
+  .meter-wrap{width:96px;height:48px}
+  .rd-val span{font-size:18px}
+}
+@media (max-width:560px){
+  .topbar{padding:8px 10px}
+  .icon-btn{width:30px;height:30px;font-size:13px}
+  .chips{gap:4px}
+  .chip{font-size:10.5px;padding:2px 7px}
+  .stage-body{height:30vh;min-height:180px}
+  .tab{font-size:11.5px}
+  .deck{padding:10px}
+  .quick button{font-size:10.5px}
+  .bubble{font-size:12.3px}
+  .eval-num{font-size:26px}
+}
+
+/* 打印 / 导出报告 */
+@media print{
+  body{overflow:visible;background:#fff;color:#111}
+  .aura,.topbar,.deck,.quick,.composer,.foot,.stage-card,.modal,.toast-wrap,.tabs,.btn,.mini{display:none!important}
+  .layout{display:block;padding:0}
+  .side-card{border:0;background:#fff;box-shadow:none}
+  .pane{position:static;display:block!important;overflow:visible;color:#111}
+  .pane[data-pane="chat"],.pane[data-pane="theory"],.pane[data-pane="set"]{display:none!important}
+  .pane[data-pane="data"]{display:block!important}
+  .sect-head h3,.fit-row b,.eval-grade,.eval-sub,.data-table td,.data-table th,.fit-row,.dim-top,.dim p,.model-note,
+  .fit-empty,.empty{color:#222!important}
+  .data-table th{background:#eee}
+  .table-wrap{border-color:#bbb;max-height:none}
+  .card,.fit-result,.eval-box,.eval-score,.dim{border-color:#ccc!important;background:#fff!important}
+}
+
+</style>
+</head>
+<body>
+<div class="aura a1"></div>
+<div class="aura a2"></div>
+
+<div class="app">
+
+  <!-- ======================= 顶栏 ======================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="4.6" fill="#59e6ff"/><ellipse cx="24" cy="24" rx="19" ry="7.4" fill="none" stroke="#7b61ff" stroke-width="2"/><ellipse cx="24" cy="24" rx="19" ry="7.4" fill="none" stroke="#59e6ff" stroke-width="2" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="7.4" fill="none" stroke="#22d3a6" stroke-width="2" transform="rotate(120 24 24)"/></svg>
+      </div>
+      <div class="brand-txt">
+        <h1>光电效应 · 虚拟仿真实验</h1>
+        <p>AI 驱动的轻量化 H5 物理实验平台 · 可交互 / 可对话 / 可评估</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill ok" id="aiEnginePill" title="AI 导师引擎状态"><i></i><span id="aiEngineTxt">本地 AI 引擎 · 就绪</span></span>
+      <button class="icon-btn" id="btnTts" title="语音朗读 AI 回复" aria-label="语音朗读">🔊</button>
+      <button class="icon-btn" id="btnPrint" title="导出实验报告" aria-label="导出报告">📄</button>
+      <button class="icon-btn" id="btnHelp" title="使用说明" aria-label="使用说明">❓</button>
+    </div>
+  </header>
+
+  <!-- ======================= 主体 ======================= -->
+  <main class="layout">
+
+    <!-- ---------- 左：实验台 ---------- -->
+    <section class="col col-stage">
+
+      <div class="card stage-card">
+        <div class="stage-top">
+          <div class="chips" id="hudChips">
+            <span class="chip" id="chipHv"><b>hν</b><i>—</i></span>
+            <span class="chip" id="chipPhi"><b>W</b><i>—</i></span>
+            <span class="chip" id="chipEk"><b>E<sub>k,max</sub></b><i>—</i></span>
+            <span class="chip" id="chipUs"><b>U<sub>s</sub></b><i>—</i></span>
+          </div>
+          <div class="live"><i></i>实时仿真</div>
+        </div>
+
+        <div class="stage-body" id="stageBody">
+          <canvas id="stage"></canvas>
+          <div class="stage-caption" id="stageCaption">钾 · 365 nm · 55% · U<sub>AK</sub> = −1.20 V</div>
+          <div class="stage-toast" id="stageToast"></div>
+          <div class="stage-tip" id="stageTip">提示：把 U<sub>AK</sub> 调低，观察光电流何时衰减到零</div>
+        </div>
+
+        <div class="stage-bottom">
+          <div class="meter-wrap">
+            <canvas id="meter"></canvas>
+          </div>
+          <div class="readout">
+            <div class="rd-val"><span id="curVal">0.00</span><em>µA</em></div>
+            <div class="rd-lbl">光电流 I</div>
+          </div>
+          <div class="readout">
+            <div class="rd-val"><span id="voltVal">−1.20</span><em>V</em></div>
+            <div class="rd-lbl">极间电压 U<sub>AK</sub></div>
+          </div>
+          <div class="rec-state" id="recState">
+            <span class="dot"></span><span id="recTxt">准备就绪</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card deck">
+        <div class="deck-grid">
+
+          <div class="ctrl ctrl-mat">
+            <div class="ctrl-head"><label>阴极材料</label><span class="hint" id="matHint">钾 K · W = 2.30 eV</span></div>
+            <div class="mat-chips" id="matChips"></div>
+          </div>
+
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label>入射光波长 λ</label>
+              <span class="val" id="labLambda">365 nm</span>
+            </div>
+            <input type="range" id="rngLambda" min="200" max="700" step="1" value="365" aria-label="入射光波长">
+            <div class="scale"><span>200 nm</span><span class="uv">紫外</span><span class="ir">红外</span><span>700 nm</span></div>
+          </div>
+
+          <div class="ctrl">
+            <div class="ctrl-head">
+              <label>光强（相对光功率）</label>
+              <span class="val" id="labIntensity">55%</span>
+            </div>
+            <input type="range" id="rngIntensity" min="1" max="100" step="1" value="55" aria-label="光强">
+            <div class="scale"><span>1%</span><span>50%</span><span>100%</span></div>
+          </div>
+
+          <div class="ctrl ctrl-volt">
+            <div class="ctrl-head">
+              <label>极间电压 U<sub>AK</sub></label>
+              <span class="val" id="labVolt">−1.20 V</span>
+            </div>
+            <input type="range" id="rngVolt" min="-5" max="3" step="0.01" value="-1.2" aria-label="极间电压">
+            <div class="btn-row">
+              <button class="mini" data-dv="-0.1">−0.1</button>
+              <button class="mini" data-dv="-0.01">−0.01</button>
+              <button class="mini" data-dv="0.01">+0.01</button>
+              <button class="mini" data-dv="0.1">+0.1</button>
+              <button class="mini" id="btnZero">归零</button>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="deck-actions">
+          <button class="btn primary" id="btnRecord"><span class="ico">📌</span>记录测量点</button>
+          <button class="btn" id="btnLight"><span class="ico">💡</span>遮光</button>
+          <button class="btn ai" id="btnAutoZero"><span class="ico">🤖</span>AI 辅助找零点</button>
+          <button class="btn" id="btnTheory"><span class="ico">🔍</span>对照理论值</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 右：AI 面板 ---------- -->
+    <aside class="col col-side">
+      <div class="card side-card">
+        <nav class="tabs" id="tabs">
+          <button class="tab active" data-tab="chat">AI 导师</button>
+          <button class="tab" data-tab="data">测量数据</button>
+          <button class="tab" data-tab="theory">原理图解</button>
+          <button class="tab" data-tab="set">设置</button>
+          <span class="tab-ink" id="tabInk"></span>
+        </nav>
+
+        <div class="panes" id="panes">
+
+          <!-- ===== AI 对话 ===== -->
+          <section class="pane active" data-pane="chat">
+            <div class="taskbar" id="taskbar">
+              <div class="taskbar-head">
+                <span>🎯 实验任务</span>
+                <span class="task-progress" id="taskProgress">0 / 5</span>
+              </div>
+              <div class="taskbar-list" id="taskList"></div>
+            </div>
+
+            <div class="messages" id="messages"></div>
+
+            <div class="quick" id="quickChips">
+              <button data-q="把波长调到 300nm">对话式调参</button>
+              <button data-q="下一步该做什么？">下一步做什么</button>
+              <button data-q="为什么遏止电压和光强无关？">原理提问</button>
+              <button data-q="考考我">随堂测验</button>
+              <button data-q="帮我评估实验数据">评估数据</button>
+            </div>
+
+            <form class="composer" id="composer">
+              <input id="chatInput" type="text" placeholder="问问 AI 导师…（如：365nm 锌的遏止电压是多少）" autocomplete="off">
+              <button class="send" type="submit" aria-label="发送">➤</button>
+            </form>
+          </section>
+
+          <!-- ===== 数据 ===== -->
+          <section class="pane" data-pane="data">
+            <div class="sect-head">
+              <h3>测量记录</h3>
+              <div class="sect-tools">
+                <button class="mini" id="btnClear">清空</button>
+                <button class="mini" id="btnExport">导出</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="dataTable">
+                <thead>
+                  <tr><th>#</th><th>材料</th><th>λ/nm</th><th>ν/10¹⁴Hz</th><th>U<sub>s</sub>/V</th><th>I/µA</th><th>质量</th><th></th></tr>
+                </thead>
+                <tbody id="dataBody"></tbody>
+              </table>
+              <div class="empty" id="dataEmpty">还没有记录。把光电流调到 0 附近，点击「记录测量点」。</div>
+            </div>
+
+            <div class="sect-head"><h3>光电流–电压特性曲线</h3></div>
+            <canvas class="chart" id="ivChart"></canvas>
+
+            <div class="sect-head">
+              <h3>U<sub>s</sub> – ν 线性拟合</h3>
+              <div class="sect-tools"><button class="mini" id="btnFit">重新拟合</button></div>
+            </div>
+            <canvas class="chart" id="fitChart"></canvas>
+            <div class="fit-result" id="fitResult">
+              <div class="fit-empty">至少需要 3 个同一材料的有效测量点才能拟合。</div>
+            </div>
+
+            <button class="btn primary wide" id="btnEvaluate"><span class="ico">🧪</span>AI 综合评估</button>
+            <div class="eval-box" id="evalBox"></div>
+          </section>
+
+          <!-- ===== 原理 ===== -->
+          <section class="pane" data-pane="theory">
+            <div class="sect-head"><h3>能量转换图景</h3></div>
+            <canvas class="chart tall" id="bandChart"></canvas>
+            <div class="formula-card">
+              <div class="f-line">hν = W + E<sub>k,max</sub></div>
+              <div class="f-line sub">eU<sub>s</sub> = E<sub>k,max</sub></div>
+              <div class="f-line sub">U<sub>s</sub> = (h/e)·ν − W/e</div>
+              <div class="f-note">斜率只由普朗克常量决定：k = h/e = 4.1357×10⁻¹⁵ V·s，对所有金属相同；截距给出逸出功。</div>
+            </div>
+            <div class="sect-head"><h3>材料常数表</h3></div>
+            <div class="table-wrap">
+              <table class="data-table small">
+                <thead><tr><th>材料</th><th>逸出功 W/eV</th><th>红限 λ<sub>c</sub>/nm</th><th>可见光能否触发</th></tr></thead>
+                <tbody id="matTable"></tbody>
+              </table>
+            </div>
+            <div class="sect-head"><h3>本实验的物理模型</h3></div>
+            <div class="model-note">
+              <p><b>1. 光子能量与逸出功判据</b><br>ν = c/λ，光子能量 E = hν = 1239.84/λ(nm) eV。只有 hν &gt; W 时才有光电子逸出，红限频率 ν<sub>c</sub> = W/h，红限波长 λ<sub>c</sub> = hc/W。</p>
+              <p><b>2. 遏止电压判据</b><br>光电子最大初动能 E<sub>k,max</sub> = hν − W，用反向电压使最快的电子恰好不能到达阳极，eU<sub>s</sub> = E<sub>k,max</sub>。本平台采用平面电极均匀场模型。</p>
+              <p><b>3. 电流–电压特性</b><br>当 U<sub>AK</sub> &gt; −U<sub>s</sub> 时 I = I<sub>sat</sub>[1 − exp(−(U+U<sub>s</sub>)/U<sub>0</sub>)]；越过遏止电压后仅剩微弱的反向漏电流，用于模拟真实仪器的零点判断困难。I<sub>sat</sub> ∝ 光功率·量子效率·λ。</p>
+              <p><b>4. 数值说明</b><br>采用 CODATA 2018 常数：h = 6.62607015×10⁻³⁴ J·s，c = 2.99792458×10⁸ m/s，e = 1.602176634×10⁻¹⁹ C，hc = 1239.841984 eV·nm。</p>
+            </div>
+          </section>
+
+          <!-- ===== 设置 ===== -->
+          <section class="pane" data-pane="set">
+            <div class="sect-head"><h3>交互与显示</h3></div>
+            <label class="switch-row"><span>AI 回复语音朗读</span><input type="checkbox" id="swTts" checked><i></i></label>
+            <label class="switch-row"><span>显示理论参考线</span><input type="checkbox" id="swTheory"><i></i></label>
+            <label class="switch-row"><span>减少动效（低配设备）</span><input type="checkbox" id="swLite"><i></i></label>
+
+            <div class="sect-head"><h3>AI 通道（可切换）</h3></div>
+            <div class="seg" id="segLlm">
+              <button data-mode="builtin" class="on">内置引擎</button>
+              <button data-mode="cloud">云端 API</button>
+              <button data-mode="local">本地 LLM</button>
+            </div>
+            <p class="set-note">内置引擎完全离线、零成本，默认用它就能完成讲解、计算、诊断与评分。切换到云端 API 或本地 LLM 后，开放性问题交给大模型回答；连接失败会自动回退，对话不会中断。</p>
+            <div class="field"><label>接口地址（OpenAI 兼容）</label><input type="text" id="llmUrl" placeholder="https://api.deepseek.com/chat/completions"></div>
+            <div class="field"><label>模型名称</label><input type="text" id="llmModel" placeholder="deepseek-chat"></div>
+            <div class="field"><label>API Key（只保存在本机浏览器）</label><input type="password" id="llmKey" placeholder="sk-..."></div>
+            <p class="set-note key-note">🔐 密钥由使用者自己填写，只存在本浏览器的 localStorage 里：不写进源码、不上传到任何第三方。公开页面里内嵌密钥等于把密钥公开，这是本项目的刻意取舍。</p>
+            <div class="btn-row"><button class="mini" id="btnTestLlm">测试连接</button><button class="mini" id="btnReset">恢复默认</button></div>
+            <div class="llm-status" id="llmStatus"></div>
+
+            <div class="sect-head"><h3>关于</h3></div>
+            <div class="model-note">
+              <p><b>光电效应 · AI 虚拟仿真实验平台 v1.1</b><br>单文件 H5 应用，零依赖、零后端、可离线运行；核心仿真与 AI 引擎均为原创实现。</p>
+              <p>物理模型依据大学物理教材（光电效应与爱因斯坦方程）；AI 导师采用<b>本地规则推理 + 知识库检索 + 状态感知</b>的轻量化架构，可选接入云端或本地大模型。</p>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <span>光电效应虚拟仿真实验 · 轻量化 H5（单文件 <span id="fileSize">—</span>）</span>
+    <span class="foot-r">大学物理课程项目作业 · 核心仿真与 AI 集成原创</span>
+  </footer>
+</div>
+
+<!-- 使用说明弹窗 -->
+<div class="modal" id="helpModal" aria-hidden="true">
+  <div class="modal-card">
+    <div class="modal-head"><h2>使用说明</h2><button class="icon-btn" id="btnCloseHelp" aria-label="关闭">✕</button></div>
+    <div class="modal-body">
+      <p><b>① 交互</b>　选择阴极材料 → 调节入射光波长 λ 与光强 → 调节极间电压 U<sub>AK</sub>。左侧实验台会实时显示光子入射、光电子发射与收集过程，右下角为微安表与数字读数。</p>
+      <p><b>② 测量遏止电压</b>　把 U<sub>AK</sub> 逐步调负，直到光电流衰减到 0 附近（读数 ≤ 0.5 µA，按钮旁会给出提示），点击「记录测量点」。建议在同一材料下测 6–10 个不同波长。</p>
+      <p><b>③ 拟合与评估</b>　在「测量数据」页查看 I–U 曲线与 U<sub>s</sub>–ν 拟合，AI 会从数据完整度、跨度、质量、普朗克常量误差、逸出功误差、概念掌握六个维度给出评分与改进建议。</p>
+      <p><b>④ 与 AI 对话</b>　AI 导师能解释原理、按你的参数现场计算、判断你的操作意图、给出下一步建议，并可随堂测验。它还能<b>听懂指令直接改参数</b>：直接说「把波长调到 300nm」「换成锌」「电压调到 -1.2」「记录一下」，实验台会立刻响应。支持语音朗读。</p>
+      <p><b>⑤ 快捷键</b>　<code>←/→</code> 微调波长，<code>↑/↓</code> 微调电压，<code>R</code> 记录，<code>L</code> 遮光。</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ============================================================================
+ * 光电效应 · AI 虚拟仿真实验平台　核心层（core.js）
+ * ----------------------------------------------------------------------------
+ * 本文件包含：常量、材料库、全局状态、物理模型、任务系统、本地存储。
+ * 物理模型全部为原创实现，采用 CODATA-2018 常数。
+ * ==========================================================================*/
+'use strict';
+
+/* ---------------------------- 0. 通用工具 ---------------------------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+const clamp = (v, a, b) => (v < a ? a : (v > b ? b : v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const fmt = (v, d) => (isFinite(v) ? Number(v).toFixed(d === undefined ? 2 : d) : '—');
+const pct = (v, d) => (isFinite(v) ? Math.abs(v * 100).toFixed(d === undefined ? 2 : d) + '%' : '—');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const nowTs = () => Date.now();
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+/* ---------------------------- 1. 物理常量 ---------------------------- */
+const CONST = {
+  h: 6.62607015e-34,        // 普朗克常量 J·s
+  c: 2.99792458e8,          // 光速 m/s
+  e: 1.602176634e-19,       // 元电荷 C
+  HC: 1239.841984,          // hc, 单位 eV·nm
+  H_OVER_E: 4.135667696e-15 // h/e, 单位 V·s
+};
+
+/* ---------------------------- 2. 阴极材料库 ---------------------------- */
+/* phi 为逸出功（eV），取自大学物理常用数据表 */
+const MATERIALS = [
+  { id: 'Cs', name: '铯', sym: 'Cs', phi: 2.14, color: '#e8c987', note: '碱金属，红限约 579 nm，可见光即可触发' },
+  { id: 'K', name: '钾', sym: 'K', phi: 2.30, color: '#d9d2c4', note: '常见演示材料，红限约 539 nm' },
+  { id: 'Na', name: '钠', phi: 2.28, sym: 'Na', color: '#e3e6ea', note: '红限约 544 nm' },
+  { id: 'Zn', name: '锌', phi: 4.33, sym: 'Zn', color: '#b9c3cf', note: '需要紫外光，红限约 286 nm' },
+  { id: 'Cu', name: '铜', phi: 4.70, sym: 'Cu', color: '#d19062', note: '红限约 264 nm' },
+  { id: 'Pt', name: '铂', phi: 6.35, sym: 'Pt', color: '#cfd6dd', note: '红限约 195 nm，已超出本平台调节范围' }
+];
+const MAT = {};
+MATERIALS.forEach(m => { MAT[m.id] = m; });
+
+/* ---------------------------- 3. 全局状态 ---------------------------- */
+const state = {
+  mat: 'K',
+  lambda: 365,          // nm
+  intensity: 55,        // %
+  voltage: -1.20,       // V (U_AK)
+  lightOn: true,
+  showTheory: false,
+  tts: true,
+  lite: false,
+  records: [],
+  evaluate: null,
+  quiz: { idx: -1, total: 0, ok: 0, score: null, answered: {} },
+  tasks: {},
+  flags: { sawRedLimit: false, intensitySet: [], fitOk: false, evaluated: false, ranAutoZero: false },
+  chat: [],
+  llm: {
+    mode: 'builtin',      // builtin（内置离线引擎）| cloud（云端 API）| local（本地 LLM）
+    url: 'https://api.deepseek.com/chat/completions',
+    model: 'deepseek-chat',
+    key: '',
+    ready: false
+  },
+  llmBusy: false
+};
+
+/* AI 通道预设：都走 OpenAI 兼容协议，切换时自动填好地址与模型名 */
+const LLM_PRESETS = {
+  cloud: { url: 'https://api.deepseek.com/chat/completions', model: 'deepseek-chat' },
+  local: { url: 'http://127.0.0.1:11434/v1/chat/completions', model: 'qwen2.5:3b' }
+};
+
+/* ---------------------------- 4. 物理模型 ---------------------------- */
+
+/** 指定波长的光子能量（eV） */
+function photonEnergy(lambdaNm) { return CONST.HC / lambdaNm; }
+
+/** 当前材料的逸出功（eV） */
+function workFunction() { return MAT[state.mat].phi; }
+
+/** 红限波长（nm） */
+function thresholdNm(phi) { return CONST.HC / (phi === undefined ? workFunction() : phi); }
+
+/** 是否满足 hν > W */
+function hasEmission() { return photonEnergy(state.lambda) > workFunction() + 1e-9; }
+
+/** 光电子最大初动能（eV），无逸出时为 0 */
+function maxKinetic() { return hasEmission() ? photonEnergy(state.lambda) - workFunction() : 0; }
+
+/** 遏止电压大小（V） */
+function stoppingVoltage() { return maxKinetic(); }
+
+/** 饱和光电流（µA）：∝ 光功率 × 量子效率 × 波长（单位光功率下光子数 ∝ λ） */
+function satCurrent() {
+  if (!state.lightOn || !hasEmission()) return 0;
+  const qe = 0.92;                       // 量子效率（理想化）
+  return 26 * (state.intensity / 100) * (state.lambda / 400) * qe;
+}
+
+/**
+ * 光电流（µA）
+ * V >= -Us : I = Is·[1 − exp(−(V+Us)/U0)]    （指数形膝部，趋于饱和）
+ * V <  -Us : 仅剩反向漏电流，用于模拟真实仪器的零点判断
+ */
+function currentAt(V) {
+  if (!state.lightOn || !hasEmission()) return 0;
+  const Us = stoppingVoltage();
+  const Is = satCurrent();
+  const U0 = 0.12;                       // 膝部宽度
+  if (V >= -Us) return Is * (1 - Math.exp(-(V + Us) / U0));
+  const d = -(V + Us);
+  /* 反向漏电流 / 暗电流：越过零点后迅速从 0 增长到饱和值的 15%，
+     让学生能通过"电流变为负值"判断自己已经越过遏止电压 */
+  return -0.15 * Is * (1 - Math.exp(-d / 0.012));
+}
+
+/** 饱和度相关的记录容差：默认取饱和电流的 6%，下限 0.03 µA */
+function recordTol() { return Math.max(0.03, 0.06 * satCurrent()); }
+
+/** 判定记录质量：读数需接近零点 */
+function recordQuality(I) {
+  if (!hasEmission()) return { k: 'bad', t: '未逸出', cls: 'q-bad' };
+  const tol = recordTol();
+  const a = Math.abs(I);
+  if (a <= tol) return { k: 'good', t: '有效', cls: 'q-good' };
+  if (a <= tol * 3) return { k: 'mid', t: '偏大', cls: 'q-mid' };
+  return { k: 'bad', t: '无效', cls: 'q-bad' };
+}
+
+/** 波长 → 可见光近似颜色（用于光子与光束着色） */
+function waveColor(nm, bright) {
+  const k = bright === undefined ? 1 : bright;
+  let r = 0, g = 0, b = 0, a = 1;
+  if (nm < 380) {            // 紫外：用紫色 + 降低亮度表示不可见
+    const t = clamp((380 - nm) / 180, 0, 1);
+    r = 0.55 - 0.15 * t; g = 0.18; b = 1; a = 0.75;
+  } else if (nm < 440) { r = -(nm - 440) / 60; g = 0; b = 1; }
+  else if (nm < 490) { r = 0; g = (nm - 440) / 50; b = 1; }
+  else if (nm < 510) { r = 0; g = 1; b = -(nm - 510) / 20; }
+  else if (nm < 580) { r = (nm - 510) / 70; g = 1; b = 0; }
+  else if (nm < 645) { r = 1; g = -(nm - 645) / 65; b = 0; }
+  else { r = 1; g = 0; b = 0; a = nm > 700 ? 0.7 : 1; }
+  r = clamp(r, 0, 1); g = clamp(g, 0, 1); b = clamp(b, 0, 1);
+  return 'rgba(' + Math.round(r * 255) + ',' + Math.round(g * 255) + ',' + Math.round(b * 255) + ',' + (k * a).toFixed(3) + ')';
+}
+function waveRGB(nm) {
+  const s = waveColor(nm, 1).replace('rgba(', '').replace(')', '').split(',');
+  return [Number(s[0]), Number(s[1]), Number(s[2])];
+}
+
+/* ---------------------------- 5. 数据处理与拟合 ---------------------------- */
+
+/** 波长 → 频率（单位 1e14 Hz） */
+function nuOf(lambdaNm) { return CONST.c / (lambdaNm * 1e-9) / 1e14; }
+
+/**
+ * 最小二乘线性拟合 y = a·x + b
+ * 返回 {a,b,r2,n}
+ */
+function linearFit(xs, ys) {
+  const n = xs.length;
+  if (n < 2) return { a: NaN, b: NaN, r2: NaN, n: n };
+  let sx = 0, sy = 0, sxx = 0, sxy = 0, syy = 0;
+  for (let i = 0; i < n; i++) {
+    sx += xs[i]; sy += ys[i];
+    sxx += xs[i] * xs[i]; sxy += xs[i] * ys[i]; syy += ys[i] * ys[i];
+  }
+  const den = n * sxx - sx * sx;
+  if (Math.abs(den) < 1e-12) return { a: NaN, b: NaN, r2: NaN, n: n };
+  const a = (n * sxy - sx * sy) / den;
+  const b = (sy - a * sx) / n;
+  let sst = 0, sse = 0;
+  const my = sy / n;
+  for (let i = 0; i < n; i++) {
+    sst += (ys[i] - my) * (ys[i] - my);
+    const pred = a * xs[i] + b;
+    sse += (ys[i] - pred) * (ys[i] - pred);
+  }
+  const r2 = sst > 1e-12 ? 1 - sse / sst : 1;
+  return { a: a, b: b, r2: r2, n: n };
+}
+
+/** 选出样本数最多的材料分组（拟合必须在同一材料内进行） */
+function primaryGroup() {
+  const g = {};
+  state.records.forEach(r => {
+    if (!g[r.mat]) g[r.mat] = [];
+    g[r.mat].push(r);
+  });
+  let best = null;
+  Object.keys(g).forEach(k => { if (!best || g[k].length > best.rows.length) best = { mat: k, rows: g[k] }; });
+  return best;
+}
+
+/**
+ * 对当前记录做 U_s–ν 拟合
+ * 返回结构含：h（实验测得普朗克常量）、phi（实验测得逸出功）及相对误差
+ */
+function doFit() {
+  const grp = primaryGroup();
+  if (!grp || grp.rows.length < 3) {
+    return { ok: false, reason: 'need3', n: grp ? grp.rows.length : 0 };
+  }
+  const rows = grp.rows.slice().sort((a, b) => a.nu - b.nu);
+  const xs = rows.map(r => r.nu);
+  const ys = rows.map(r => r.Us);
+  const f = linearFit(xs, ys);
+  if (!isFinite(f.a)) return { ok: false, reason: 'degenerate', n: rows.length };
+  const hExp = f.a / 1e14 * CONST.e;        // a 的单位 V/(1e14Hz) → h = (a/1e14)·e
+  const phiExp = -f.b;                       // 截距 = −W/e，数值上 W(eV) = −b(V)
+  const hErr = (hExp - CONST.h) / CONST.h;
+  const phiErr = (phiExp - MAT[grp.mat].phi) / MAT[grp.mat].phi;
+  let sse = 0;
+  rows.forEach(r => { const p = f.a * r.nu + f.b; sse += (r.Us - p) * (r.Us - p); });
+  const rms = Math.sqrt(sse / rows.length);
+  return {
+    ok: true, mat: grp.mat, rows: rows, fit: f,
+    hExp: hExp, phiExp: phiExp, hErr: hErr, phiErr: phiErr,
+    rms: rms, n: rows.length,
+    mixed: Object.keys(state.records.reduce((o, r) => (o[r.mat] = 1, o), {})).length > 1
+  };
+}
+
+/* ---------------------------- 6. 任务系统 ---------------------------- */
+const TASKS = [
+  {
+    id: 'redlimit',
+    title: '观察红限：找到"无论多亮都不发光"的波长',
+    hint: '把波长调过红限，光电子会立刻消失——光强再大也没用。',
+    check: () => state.flags.sawRedLimit
+  },
+  {
+    id: 'intensity',
+    title: '验证光强只改变饱和电流',
+    hint: '固定波长，改变光强至少 3 档，观察电流计满偏程度的变化。',
+    check: () => state.flags.intensitySet.length >= 3
+  },
+  {
+    id: 'measure',
+    title: '测出 3 个以上的遏止电压',
+    hint: '把 U_AK 调负到电流归零（读数 ≤ 0.5 µA），再记录。',
+    check: () => state.records.filter(r => r.q === 'good').length >= 3
+  },
+  {
+    id: 'fit',
+    title: '拟合出普朗克常量（误差 < 5%）',
+    hint: '同一材料测 5 个以上波长，跨度越大越好，然后在"测量数据"页拟合。',
+    check: () => !!state.flags.fitOk
+  },
+  {
+    id: 'evaluate',
+    title: '接受 AI 综合评估并达到 75 分',
+    hint: '点"测量数据"页底部的「AI 综合评估」。',
+    check: () => !!state.flags.evaluated
+  }
+];
+
+function taskDone(id) { const t = TASKS.find(x => x.id === id); return !!(t && t.check()); }
+function taskCount() { return TASKS.filter(t => t.check()).length; }
+function currentTask() { return TASKS.find(t => !t.check()) || null; }
+
+function refreshTasks() {
+  TASKS.forEach(t => {
+    const d = t.check();
+    if (d && !state.tasks[t.id]) { state.tasks[t.id] = nowTs(); }
+  });
+}
+
+/* ---------------------------- 7. 本地存储 ---------------------------- */
+const STORE_KEY = 'pe_sim_state_v1';
+function saveState() {
+  try {
+    const slim = {
+      mat: state.mat, lambda: state.lambda, intensity: state.intensity, voltage: state.voltage,
+      tts: state.tts, lite: state.lite, showTheory: state.showTheory,
+      records: state.records, tasks: state.tasks, flags: state.flags,
+      quiz: state.quiz, llm: { mode: state.llm.mode, url: state.llm.url, model: state.llm.model, key: state.llm.key },
+      chat: state.chat.slice(-30)
+    };
+    localStorage.setItem(STORE_KEY, JSON.stringify(slim));
+  } catch (e) { /* 隐私模式下静默失败 */ }
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return;
+    const o = JSON.parse(raw);
+    ['mat', 'lambda', 'intensity', 'voltage', 'tts', 'lite', 'showTheory', 'records', 'tasks', 'flags', 'quiz'].forEach(k => {
+      if (o[k] !== undefined && o[k] !== null) state[k] = o[k];
+    });
+    if (o.flags && !Array.isArray(o.flags.intensitySet)) o.flags.intensitySet = [];
+    if (o.llm) Object.keys(state.llm).forEach(k => { if (o.llm[k] !== undefined) state.llm[k] = o.llm[k]; });
+    if (Array.isArray(o.chat)) state.chat = o.chat;
+    if (!MAT[state.mat]) state.mat = 'K';
+  } catch (e) { /* 数据损坏时回退默认值 */ }
+}
+
+/* ============================================================================
+ * 光电效应 · AI 虚拟仿真实验平台　渲染层（render.js）
+ * ----------------------------------------------------------------------------
+ * 纯 Canvas 2D 手写渲染：真空管实验台、光子/光电子粒子系统、模拟微安表、
+ * 光电流–电压曲线、U_s–ν 拟合图、能量转换示意图。
+ * 不依赖任何第三方绘图库（轻量化原则）。
+ * ==========================================================================*/
+
+/* --------------------------- 画布自适应 --------------------------- */
+function fitCanvas(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.getBoundingClientRect();
+  const w = Math.max(1, Math.round(rect.width));
+  const h = Math.max(1, Math.round(rect.height));
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx: ctx, w: w, h: h };
+}
+
+/* ============================================================================
+ * 一、实验台场景
+ * ==========================================================================*/
+const Scene = {
+  cv: null, ctx: null, w: 0, h: 0,
+  photons: [], electrons: [], flashes: [],
+  spawnAcc: 0, t: 0, lastErr: 0,
+  lite: false,
+
+  attach(cv) {
+    this.cv = cv;
+    this.ctx = cv.getContext('2d');
+    this.resize();
+  },
+
+  resize() {
+    if (!this.cv) return;
+    const r = fitCanvas(this.cv);
+    this.ctx = r.ctx; this.w = r.w; this.h = r.h;
+  },
+
+  /** 计算实验台几何布局 */
+  geom() {
+    const w = this.w, h = this.h;
+    const tubeX = w * 0.10, tubeY = h * 0.10, tubeW = w * 0.84, tubeH = h * 0.76;
+    const cy = tubeY + tubeH * 0.52;
+    const plateH = tubeH * 0.56;
+    const cx = w * 0.31;                  // 阴极（K）中心 x
+    const ax = w * 0.70;                  // 阳极（A）中心 x
+    const pw = Math.max(7, w * 0.016);    // 极板厚度
+    return {
+      tubeX: tubeX, tubeY: tubeY, tubeW: tubeW, tubeH: tubeH,
+      cx: cx, ax: ax, pw: pw, cy: cy, plateH: plateH,
+      top: cy - plateH / 2, bot: cy + plateH / 2,
+      gap: ax - cx,
+      lampX: w * 0.055, lampY: h * 0.16
+    };
+  },
+
+  /** 每帧更新并绘制 */
+  frame(dt) {
+    if (!this.ctx || this.w < 20 || this.h < 20) return;
+    this.t += dt;
+    dt = Math.min(dt, 0.05);
+    const g = this.geom();
+    const ctx = this.ctx;
+
+    this.updateParticles(dt, g);
+    this.drawBackground(g);
+    this.drawField(g);
+    this.drawTube(g);
+    this.drawBeam(g);
+    this.drawPlates(g);
+    this.drawPhotons();
+    this.drawElectrons();
+    this.drawFlashes();
+    this.drawCaption(g);
+  },
+
+  /* ---------------- 粒子更新 ---------------- */
+  updateParticles(dt, g) {
+    const emit = hasEmission() && state.lightOn;
+    const inten = state.intensity / 100;
+
+    /* 光子发射：速率 ∝ 光强 */
+    if (state.lightOn) {
+      const rate = this.lite ? 14 : 34;         // 每秒光子数上限
+      this.spawnAcc += dt * (3 + rate * inten);
+      let guard = 0;
+      while (this.spawnAcc >= 1 && guard++ < 40) {
+        this.spawnAcc -= 1;
+        if (this.photons.length < 60) this.spawnPhoton(g);
+      }
+    } else { this.spawnAcc = 0; }
+
+    /* 光电子发射：由"光子到达阴极"驱动，量子效率决定 */
+    /* 光子运动 */
+    for (let i = this.photons.length - 1; i >= 0; i--) {
+      const p = this.photons[i];
+      p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+      if (p.x >= g.cx + g.pw / 2 || p.life <= 0) {
+        if (p.x >= g.cx && emit && Math.random() < 0.42) this.spawnElectron(g);
+        this.photons.splice(i, 1);
+      }
+    }
+
+    /* 光电子运动：匀强场中的加速/减速 */
+    const Us = stoppingVoltage();
+    const K = 3000;                               // 能量→速度的像素比例
+    const gap = Math.max(40, g.gap);
+    const V = state.voltage;
+    const accMag = K * Math.abs(V) / gap;
+    const faceX = g.cx + g.pw / 2 + 1;
+    for (let i = this.electrons.length - 1; i >= 0; i--) {
+      const el = this.electrons[i];
+      if (V >= 0) el.vx += accMag * dt; else el.vx -= accMag * dt;
+      el.x += el.vx * dt;
+      el.y += el.vy * dt;
+      el.age += dt;
+      if (el.vx < -30 && el.x < faceX) { this.electrons.splice(i, 1); continue; }
+      if (el.x > g.ax - g.pw / 2) {
+        this.flashes.push({ x: g.ax - g.pw / 2, y: el.y, life: 0.35, max: 0.35 });
+        this.electrons.splice(i, 1); continue;
+      }
+      if (el.x < faceX - 40) { this.electrons.splice(i, 1); continue; }
+      if (el.age > 6) this.electrons.splice(i, 1);
+    }
+
+    for (let i = this.flashes.length - 1; i >= 0; i--) {
+      this.flashes[i].life -= dt;
+      if (this.flashes[i].life <= 0) this.flashes.splice(i, 1);
+    }
+
+    /* 光电子数量与电流大小相关：饱和电流大则同时存在的电子多 */
+    const maxE = this.lite ? 22 : 46;
+    while (this.electrons.length > maxE) this.electrons.shift();
+  },
+
+  spawnPhoton(g) {
+    const x0 = g.lampX, y0 = g.lampY;
+    const ty = g.top + Math.random() * g.plateH;
+    const tx = g.cx + g.pw / 2;
+    const dx = tx - x0, dy = ty - y0;
+    const len = Math.hypot(dx, dy) || 1;
+    const sp = 340 + Math.random() * 130;
+    this.photons.push({
+      x: x0, y: y0,
+      vx: dx / len * sp, vy: dy / len * sp,
+      life: len / sp + 0.4,
+      c: waveColor(state.lambda, 0.95),
+      r: 1.6 + Math.random() * 1.5
+    });
+  },
+
+  spawnElectron(g) {
+    const v = state.voltage;
+    const Us = stoppingVoltage();
+    /* 初动能分布：多数电子能量较低（更接近真实分布） */
+    const ek = Us * Math.pow(Math.random(), 1.7) * (0.45 + 0.55 * Math.random());
+    const v0 = Math.sqrt(Math.max(80, 2 * ek * 3000));
+    const y = g.top + 4 + Math.random() * (g.plateH - 8);
+    this.electrons.push({
+      x: g.cx + g.pw / 2 + 2, y: y,
+      vx: v0 * (0.85 + Math.random() * 0.25),
+      vy: (Math.random() - 0.5) * 26,
+      age: 0
+    });
+  },
+
+  /* ---------------- 背景与场 ---------------- */
+  drawBackground(g) {
+    const ctx = this.ctx, w = this.w, h = this.h;
+    ctx.clearRect(0, 0, w, h);
+    const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 10, w * 0.5, h * 0.42, Math.max(w, h) * 0.78);
+    bg.addColorStop(0, '#0b1626');
+    bg.addColorStop(0.55, '#070e1a');
+    bg.addColorStop(1, '#04070e');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+    /* 细网格 */
+    ctx.strokeStyle = 'rgba(90,130,190,.055)';
+    ctx.lineWidth = 1;
+    const step = 34;
+    ctx.beginPath();
+    for (let x = 0; x < w; x += step) { ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, h); }
+    for (let y = 0; y < h; y += step) { ctx.moveTo(0, y + .5); ctx.lineTo(w, y + .5); }
+    ctx.stroke();
+  },
+
+  drawField(g) {
+    const ctx = this.ctx;
+    const V = state.voltage;
+    if (Math.abs(V) < 0.02 || !state.lightOn) return;
+    const dir = V > 0 ? 1 : -1;               // 电场使电子向 +x / −x
+    const n = 7;
+    ctx.save();
+    ctx.globalAlpha = clamp(Math.abs(V) / 4, 0.06, 0.22);
+    ctx.strokeStyle = V > 0 ? '#22d3a6' : '#ff5a72';
+    ctx.lineWidth = 1;
+    const x1 = g.cx + g.pw + 6, x2 = g.ax - g.pw - 6;
+    for (let i = 0; i < n; i++) {
+      const y = g.top + (i + 0.5) * (g.plateH / n);
+      const xa = dir > 0 ? x2 : x1, xb = dir > 0 ? x1 : x2;
+      ctx.beginPath(); ctx.moveTo(xa, y); ctx.lineTo(xb, y); ctx.stroke();
+      /* 箭头 */
+      const ah = 5;
+      ctx.beginPath();
+      ctx.moveTo(xb, y); ctx.lineTo(xb - dir * ah, y - ah * 0.55); ctx.lineTo(xb - dir * ah, y + ah * 0.55);
+      ctx.closePath(); ctx.fillStyle = V > 0 ? '#22d3a6' : '#ff5a72'; ctx.fill();
+    }
+    ctx.restore();
+  },
+
+  drawTube(g) {
+    const ctx = this.ctx;
+    ctx.save();
+    const r = Math.min(26, g.tubeH * 0.2);
+    const x = g.tubeX, y = g.tubeY, w = g.tubeW, h = g.tubeH;
+    /* 玻璃外壳 */
+    const gl = ctx.createLinearGradient(x, y, x, y + h);
+    gl.addColorStop(0, 'rgba(120,200,255,.075)');
+    gl.addColorStop(0.5, 'rgba(90,150,220,.03)');
+    gl.addColorStop(1, 'rgba(120,200,255,.06)');
+    ctx.beginPath(); roundRect(ctx, x, y, w, h, r);
+    ctx.fillStyle = gl; ctx.fill();
+    ctx.strokeStyle = 'rgba(140,200,255,.28)'; ctx.lineWidth = 1.4; ctx.stroke();
+    /* 高光 */
+    ctx.beginPath(); roundRect(ctx, x + 3, y + 3, w - 6, h * 0.4, r * 0.8);
+    ctx.strokeStyle = 'rgba(200,240,255,.10)'; ctx.lineWidth = 5; ctx.stroke();
+    ctx.restore();
+  },
+
+  drawBeam(g) {
+    const ctx = this.ctx;
+    if (!state.lightOn) return;
+    const x0 = g.lampX, y0 = g.lampY;
+    const x1 = g.cx + g.pw / 2, y1 = g.top, y2 = g.bot;
+    const col = waveRGB(state.lambda);
+    const al = 0.05 + 0.16 * (state.intensity / 100);
+    const grd = ctx.createLinearGradient(x0, y0, x1, (y1 + y2) / 2);
+    grd.addColorStop(0, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + (al * 1.6).toFixed(3) + ')');
+    grd.addColorStop(1, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + (al * 0.4).toFixed(3) + ')');
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.lineTo(x1, y2);
+    ctx.closePath();
+    ctx.fillStyle = grd;
+    ctx.fill();
+    /* 光源 */
+    ctx.beginPath(); ctx.arc(x0, y0, 7, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',.9)';
+    ctx.shadowColor = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')';
+    ctx.shadowBlur = 18; ctx.fill(); ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+  },
+
+  drawPlates(g) {
+    const ctx = this.ctx;
+    const mat = MAT[state.mat];
+    const xs = [g.cx - g.pw / 2, g.ax - g.pw / 2];
+    /* 阴极板 */
+    let gr = ctx.createLinearGradient(xs[0], 0, xs[0] + g.pw, 0);
+    gr.addColorStop(0, shade(mat.color, -0.45));
+    gr.addColorStop(0.45, mat.color);
+    gr.addColorStop(1, shade(mat.color, -0.2));
+    ctx.beginPath(); roundRect(ctx, xs[0], g.top, g.pw, g.plateH, g.pw / 2);
+    ctx.fillStyle = gr; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1; ctx.stroke();
+    /* 受光面的辉光 */
+    if (state.lightOn && hasEmission()) {
+      const col = waveRGB(state.lambda);
+      const gg = ctx.createLinearGradient(xs[0] + g.pw, 0, xs[0] + g.pw + 26, 0);
+      gg.addColorStop(0, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + (0.22 + 0.3 * state.intensity / 100) + ')');
+      gg.addColorStop(1, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',0)');
+      ctx.fillStyle = gg;
+      ctx.fillRect(xs[0] + g.pw, g.top, 26, g.plateH);
+    }
+    /* 阳极板（网状） */
+    ctx.beginPath(); roundRect(ctx, xs[1], g.top, g.pw, g.plateH, g.pw / 2);
+    const gr2 = ctx.createLinearGradient(xs[1], 0, xs[1] + g.pw, 0);
+    gr2.addColorStop(0, 'rgba(110,231,255,.35)');
+    gr2.addColorStop(1, 'rgba(110,231,255,.12)');
+    ctx.fillStyle = gr2; ctx.fill();
+    ctx.strokeStyle = 'rgba(140,240,255,.6)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = 'rgba(160,245,255,.55)';
+    for (let y = g.top + 6; y < g.bot - 3; y += 7) {
+      for (let k = 0; k < 2; k++) {
+        ctx.beginPath(); ctx.arc(xs[1] + g.pw * (0.32 + 0.36 * k), y, 0.9, 0, 6.283); ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    /* 电极标注 */
+    ctx.save();
+    ctx.font = '600 10px ui-monospace,Consolas,monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(210,232,255,.62)';
+    ctx.fillText('K', xs[0] + g.pw / 2, g.bot + 14);
+    ctx.fillText('A', xs[1] + g.pw / 2, g.bot + 14);
+    ctx.fillStyle = 'rgba(160,190,225,.4)';
+    ctx.font = '9.5px ui-monospace,Consolas,monospace';
+    ctx.fillText(mat.name + ' ' + mat.sym, xs[0] + g.pw / 2, g.top - 8);
+    ctx.restore();
+  },
+
+  drawPhotons() {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    this.photons.forEach(p => {
+      const grd = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
+      grd.addColorStop(0, p.c);
+      grd.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grd;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4, 0, 6.283); ctx.fill();
+      /* 小拖尾（波包感） */
+      ctx.strokeStyle = p.c; ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - p.vx * 0.016, p.y - p.vy * 0.016);
+      ctx.stroke();
+    });
+    ctx.restore();
+  },
+
+  drawElectrons() {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    this.electrons.forEach(el => {
+      /* 拖尾 */
+      ctx.strokeStyle = 'rgba(120,240,255,.28)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(el.x, el.y);
+      ctx.lineTo(el.x - el.vx * 0.028, el.y - el.vy * 0.028);
+      ctx.stroke();
+      const grd = ctx.createRadialGradient(el.x, el.y, 0, el.x, el.y, 7);
+      grd.addColorStop(0, 'rgba(220,255,255,.95)');
+      grd.addColorStop(0.35, 'rgba(110,235,255,.75)');
+      grd.addColorStop(1, 'rgba(60,160,255,0)');
+      ctx.fillStyle = grd;
+      ctx.beginPath(); ctx.arc(el.x, el.y, 7, 0, 6.283); ctx.fill();
+    });
+    ctx.restore();
+  },
+
+  drawFlashes() {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    this.flashes.forEach(f => {
+      const k = f.life / f.max;
+      ctx.strokeStyle = 'rgba(160,250,255,' + (k * 0.8).toFixed(3) + ')';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(f.x, f.y, (1 - k) * 12 + 2, 0, 6.283); ctx.stroke();
+    });
+    ctx.restore();
+  },
+
+  drawCaption(g) {
+    const ctx = this.ctx;
+    ctx.save();
+    /* 极间电压标注 */
+    ctx.font = '10px ui-monospace,Consolas,monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(150,180,215,.55)';
+    const label = 'U_AK = ' + (state.voltage >= 0 ? '+' : '−') + Math.abs(state.voltage).toFixed(2) + ' V';
+    ctx.fillText(label, (g.cx + g.ax) / 2, g.top - 20);
+    /* 状态提示：画在真空管中央，带底衬，避免与角标文字重叠 */
+    let msg = '', color = '';
+    if (!state.lightOn) { msg = '已遮光 · 无光子入射'; color = 'rgba(255,190,70,.95)'; }
+    else if (!hasEmission()) {
+      msg = 'hν = ' + photonEnergy(state.lambda).toFixed(2) + ' eV  <  W = ' + workFunction().toFixed(2) + ' eV　无光电子逸出';
+      color = 'rgba(255,150,170,.95)';
+    }
+    if (msg) {
+      ctx.font = '600 11px ui-monospace,Consolas,monospace';
+      const tw = ctx.measureText(msg).width;
+      const bx = this.w / 2, by = g.cy;
+      ctx.fillStyle = 'rgba(6,12,22,.86)';
+      roundRect(ctx, bx - tw / 2 - 10, by - 11, tw + 20, 22, 11);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(120,150,200,.22)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.fillText(msg, bx, by + 4);
+    }
+    ctx.restore();
+  }
+};
+
+/* --------------------------- 绘图小工具 --------------------------- */
+function roundRect(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function shade(hex, amt) {
+  const h = hex.replace('#', '');
+  let r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+  const f = v => Math.round(clamp(amt > 0 ? v + (255 - v) * amt : v * (1 + amt), 0, 255));
+  return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')';
+}
+
+/* ============================================================================
+ * 二、模拟微安表
+ * ==========================================================================*/
+const Meter = {
+  cv: null, ctx: null, w: 0, h: 0, shown: 0, target: 0,
+  attach(cv) { this.cv = cv; this.ctx = cv.getContext('2d'); this.resize(); },
+  resize() { if (!this.cv) return; const r = fitCanvas(this.cv); this.ctx = r.ctx; this.w = r.w; this.h = r.h; },
+  update(dt) {
+    this.target = currentAt(state.voltage);
+    this.shown += (this.target - this.shown) * Math.min(1, dt * 9);
+    this.draw();
+  },
+  draw() {
+    if (!this.ctx) return;
+    const ctx = this.ctx, w = this.w, h = this.h;
+    ctx.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h * 0.92, R = Math.min(w * 0.44, h * 0.82);
+    const a0 = Math.PI * 0.86, a1 = Math.PI * 2.14;   // 弧范围
+    /* 面板弧 */
+    ctx.beginPath(); ctx.arc(cx, cy, R, a0, a1);
+    ctx.strokeStyle = 'rgba(120,160,210,.22)'; ctx.lineWidth = 3; ctx.stroke();
+    /* 红色负值区 */
+    const Is = Math.max(1, satCurrent());
+    const maxV = Math.max(6, Is * 1.15);
+    const zeroA = a0 + (a1 - a0) * (0.12);
+    ctx.beginPath(); ctx.arc(cx, cy, R, a0, zeroA);
+    ctx.strokeStyle = 'rgba(255,90,114,.45)'; ctx.lineWidth = 3; ctx.stroke();
+    /* 刻度 */
+    ctx.strokeStyle = 'rgba(160,190,225,.35)';
+    for (let i = 0; i <= 10; i++) {
+      const a = zeroA + (a1 - zeroA) * (i / 10);
+      const r1 = R - 3, r2 = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * (r1 + 2), cy + Math.sin(a) * (r1 + 2));
+      ctx.lineTo(cx + Math.cos(a) * (r1 + 6), cy + Math.sin(a) * (r1 + 6));
+      ctx.lineWidth = i % 5 === 0 ? 1.6 : 0.8;
+      ctx.stroke();
+    }
+    /* 指针 */
+    const val = clamp(this.shown, -maxV * 0.12, maxV);
+    let frac;
+    if (val < 0) frac = 0.12 * (val / (maxV * 0.12));
+    else frac = 0.12 + 0.88 * (val / maxV);
+    frac = clamp(frac, 0, 1);
+    const ang = a0 + (a1 - a0) * frac;
+    ctx.save();
+    ctx.translate(cx, cy); ctx.rotate(ang);
+    ctx.beginPath(); ctx.moveTo(-3, 0); ctx.lineTo(R - 5, 0);
+    ctx.strokeStyle = val < 0 ? '#ff7a8c' : '#86f2ff';
+    ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+    ctx.shadowColor = val < 0 ? 'rgba(255,90,114,.9)' : 'rgba(89,230,255,.9)';
+    ctx.shadowBlur = 8;
+    ctx.stroke();
+    ctx.restore();
+    /* 中心轴 */
+    ctx.beginPath(); ctx.arc(cx, cy, 3, 0, 6.283);
+    ctx.fillStyle = '#9fd8ff'; ctx.fill();
+    /* 单位 */
+    ctx.font = '8px ui-monospace,Consolas,monospace';
+    ctx.fillStyle = 'rgba(150,180,215,.6)';
+    ctx.textAlign = 'center';
+    ctx.fillText('µA', cx, h * 0.42);
+  }
+};
+
+/* ============================================================================
+ * 三、曲线图
+ * ==========================================================================*/
+
+/** 通用坐标系 */
+function drawAxes(ctx, box, xr, yr, opt) {
+  opt = opt || {};
+  const g = ctx;
+  g.save();
+  g.strokeStyle = 'rgba(120,150,200,.22)';
+  g.lineWidth = 1;
+  g.font = '9px ui-monospace,Consolas,monospace';
+  g.fillStyle = 'rgba(140,170,210,.6)';
+  /* 网格 */
+  const nx = opt.nx || 4, ny = opt.ny || 3;
+  for (let i = 0; i <= nx; i++) {
+    const x = box.x + box.w * i / nx;
+    g.beginPath(); g.moveTo(x, box.y); g.lineTo(x, box.y + box.h); g.stroke();
+    g.textAlign = 'center';
+    g.fillText(fmt(lerp(xr[0], xr[1], i / nx), opt.xd === undefined ? 1 : opt.xd), x, box.y + box.h + 11);
+  }
+  for (let j = 0; j <= ny; j++) {
+    const y = box.y + box.h - box.h * j / ny;
+    g.beginPath(); g.moveTo(box.x, y); g.lineTo(box.x + box.w, y); g.stroke();
+    g.textAlign = 'right';
+    g.fillText(fmt(lerp(yr[0], yr[1], j / ny), opt.yd === undefined ? 1 : opt.yd), box.x - 4, y + 3);
+  }
+  /* 边框 */
+  g.strokeStyle = 'rgba(140,170,220,.3)';
+  g.strokeRect(box.x, box.y, box.w, box.h);
+  if (opt.xlabel) { g.textAlign = 'center'; g.fillStyle = 'rgba(150,180,215,.75)'; g.fillText(opt.xlabel, box.x + box.w / 2, box.y + box.h + 22); }
+  if (opt.ylabel) { g.save(); g.translate(box.x - 34, box.y + box.h / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillStyle = 'rgba(150,180,215,.75)'; g.fillText(opt.ylabel, 0, 0); g.restore(); }
+  g.restore();
+}
+const X = (box, xr, v) => box.x + box.w * (v - xr[0]) / (xr[1] - xr[0]);
+const Y = (box, yr, v) => box.y + box.h - box.h * (v - yr[0]) / (yr[1] - yr[0]);
+
+/** 光电流–电压曲线 */
+function drawIVChart(cv) {
+  const { ctx, w, h } = fitCanvas(cv);
+  ctx.clearRect(0, 0, w, h);
+  const box = { x: 44, y: 12, w: w - 58, h: h - 40 };
+  const xr = [-5, 3];
+  const Is = Math.max(1, satCurrent());
+  let ymax = Math.max(1, Is * 1.12);
+  const yr = [Math.max(-0.6, -0.08 * Is), ymax];
+  drawAxes(ctx, box, xr, yr, { xlabel: 'U_AK / V', ylabel: 'I / µA', nx: 4, ny: 3, xd: 1, yd: 1 });
+  /* 零点线 */
+  const y0 = Y(box, yr, 0);
+  if (y0 > box.y && y0 < box.y + box.h) {
+    ctx.strokeStyle = 'rgba(120,150,200,.35)';
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(box.x, y0); ctx.lineTo(box.x + box.w, y0); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  /* 曲线 */
+  ctx.beginPath();
+  let started = false;
+  for (let i = 0; i <= 200; i++) {
+    const v = lerp(xr[0], xr[1], i / 200);
+    const I = currentAt(v);
+    if (!isFinite(I)) continue;
+    const px = X(box, xr, v), py = Y(box, yr, clamp(I, yr[0], yr[1]));
+    if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+  }
+  ctx.strokeStyle = '#59e6ff';
+  ctx.lineWidth = 1.8;
+  ctx.shadowColor = 'rgba(89,230,255,.7)'; ctx.shadowBlur = 8;
+  ctx.stroke(); ctx.shadowBlur = 0;
+  /* 当前工作点 */
+  const cvI = currentAt(state.voltage);
+  const px = X(box, xr, state.voltage), py = Y(box, yr, clamp(cvI, yr[0], yr[1]));
+  ctx.beginPath(); ctx.arc(px, py, 4, 0, 6.283);
+  ctx.fillStyle = '#ffd166'; ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 10; ctx.fill(); ctx.shadowBlur = 0;
+  /* 遏止电压参考线 */
+  if (state.showTheory && hasEmission()) {
+    const Us = stoppingVoltage();
+    const ux = X(box, xr, -Us);
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = 'rgba(255,90,114,.75)';
+    ctx.beginPath(); ctx.moveTo(ux, box.y); ctx.lineTo(ux, box.y + box.h); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(255,150,165,.9)';
+    ctx.font = '9px ui-monospace,Consolas,monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('−U_s', ux + 3, box.y + 10);
+  }
+  /* 无数据提示 */
+  if (!hasEmission()) {
+    ctx.fillStyle = 'rgba(255,140,160,.7)';
+    ctx.font = '10px ui-monospace,Consolas,monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('hν < W：全电压范围内 I = 0', box.x + box.w / 2, box.y + box.h / 2);
+  }
+}
+
+/** U_s–ν 拟合图 */
+function drawFitChart(cv) {
+  const { ctx, w, h } = fitCanvas(cv);
+  ctx.clearRect(0, 0, w, h);
+  const box = { x: 44, y: 12, w: w - 58, h: h - 40 };
+  const res = doFit();
+  const pts = res.ok ? res.rows : (primaryGroup() ? primaryGroup().rows : []);
+  let xr = [2.0, 3.2], yr = [0, 1.5];
+  if (pts.length) {
+    const xs = pts.map(p => p.nu), ys = pts.map(p => p.Us);
+    const xmin = Math.min.apply(null, xs), xmax = Math.max.apply(null, xs);
+    const ymin = Math.min.apply(null, ys), ymax = Math.max.apply(null, ys);
+    const xp = Math.max(0.15, (xmax - xmin) * 0.35), yp = Math.max(0.12, (ymax - ymin) * 0.35);
+    xr = [xmin - xp, xmax + xp];
+    yr = [Math.min(0, ymin - yp), ymax + yp];
+  }
+  drawAxes(ctx, box, xr, yr, { xlabel: 'ν / 10¹⁴ Hz', ylabel: 'U_s / V', nx: 4, ny: 3, xd: 2, yd: 2 });
+  if (!pts.length) {
+    ctx.fillStyle = 'rgba(140,170,210,.45)';
+    ctx.font = '11px -apple-system,"Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('暂无测量数据', box.x + box.w / 2, box.y + box.h / 2);
+    return;
+  }
+  /* 拟合直线 */
+  if (res.ok) {
+    const x1 = xr[0], x2 = xr[1];
+    const y1 = res.fit.a * x1 + res.fit.b, y2 = res.fit.a * x2 + res.fit.b;
+    ctx.beginPath();
+    ctx.moveTo(X(box, xr, x1), Y(box, yr, clamp(y1, yr[0] - 2, yr[1] + 2)));
+    ctx.lineTo(X(box, xr, x2), Y(box, yr, clamp(y2, yr[0] - 2, yr[1] + 2)));
+    ctx.strokeStyle = 'rgba(123,97,255,.9)';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 4]);
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  /* 理论直线（对照） */
+  if (state.showTheory) {
+    const phi = workFunction();
+    const x1 = xr[0], x2 = xr[1];
+    ctx.beginPath();
+    ctx.moveTo(X(box, xr, x1), Y(box, yr, CONST.H_OVER_E * x1 * 1e14 - phi));
+    ctx.lineTo(X(box, xr, x2), Y(box, yr, CONST.H_OVER_E * x2 * 1e14 - phi));
+    ctx.strokeStyle = 'rgba(34,211,166,.55)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  /* 数据点 */
+  pts.forEach(p => {
+    const px = X(box, xr, p.nu), py = Y(box, yr, p.Us);
+    ctx.beginPath(); ctx.arc(px, py, p.q === 'good' ? 3.6 : 2.6, 0, 6.283);
+    ctx.fillStyle = p.q === 'good' ? '#59e6ff' : (p.q === 'mid' ? '#ffb020' : '#ff5a72');
+    ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 7;
+    ctx.fill(); ctx.shadowBlur = 0;
+  });
+  /* 图例 */
+  ctx.font = '9px ui-monospace,Consolas,monospace';
+  ctx.textAlign = 'left';
+  const legend = state.showTheory ? '● 实测点　┄ 最小二乘拟合　— 绿线：理论' : '● 实测点　┄ 最小二乘拟合';
+  ctx.fillStyle = 'rgba(150,180,215,.6)';
+  ctx.fillText(legend, box.x + 4, box.y + box.h - 5);
+}
+
+/** 能量转换示意图：以费米能级为基准的能级图 */
+function drawBandChart(cv) {
+  const { ctx, w, h } = fitCanvas(cv);
+  ctx.clearRect(0, 0, w, h);
+  const padL = 46, padR = 14, padT = 16, padB = 22;
+  const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
+  const W = workFunction();
+  const E = photonEnergy(state.lambda);
+  const Ek = Math.max(0, E - W);
+  const emit = E > W + 1e-9;
+  const above = Math.max(Ek, 0.45);        // 真空能级以上预留的高度
+  const span = W + above;
+  const H = y1 - y0;
+  /* 以费米能级（−W）为 y=0 基准的映射：能量越高画得越靠上 */
+  const yF = y1;
+  const yOf = e => yF - ((e + W) / span) * H;
+  const yVac = yOf(0);
+  const yTop = yOf(-W + E);                // 吸收光子后的能量位置
+  const yEk = yOf(Ek);
+
+  ctx.save();
+  ctx.font = '9px ui-monospace,Consolas,monospace';
+
+  /* --- 真空能级 --- */
+  ctx.strokeStyle = 'rgba(160,200,240,.5)';
+  ctx.setLineDash([6, 4]); ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.moveTo(x0 - 8, yVac); ctx.lineTo(x1, yVac); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(170,200,235,.7)';
+  ctx.textAlign = 'left';
+  ctx.fillText('真空能级  E = 0', x0 - 6, yVac - 5);
+
+  /* --- 费米能级（束缚电子） --- */
+  ctx.strokeStyle = 'rgba(89,230,255,.85)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x0, yF); ctx.lineTo(x1, yF); ctx.stroke();
+  ctx.fillStyle = 'rgba(120,240,255,.85)';
+  ctx.fillText('费米能级（束缚电子）', x0 - 6, yF - 6);
+
+  /* --- 逸出功 --- */
+  const awX = x0 + 26;
+  ctx.strokeStyle = 'rgba(255,176,32,.9)'; ctx.lineWidth = 1.3;
+  arrow(ctx, awX, yF, awX, yVac);
+  ctx.fillStyle = 'rgba(255,200,90,.95)';
+  ctx.textAlign = 'left';
+  ctx.fillText('W=' + W.toFixed(2) + 'eV', awX + 6, (yF + yVac) / 2 + 3);
+
+  /* --- 光子吸收 --- */
+  const phX = x0 + (x1 - x0) * 0.42;
+  const col = waveRGB(state.lambda);
+  ctx.strokeStyle = emit ? 'rgba(' + col.join(',') + ',1)' : 'rgba(150,160,180,.85)';
+  ctx.lineWidth = 1.8;
+  arrow(ctx, phX, yF, phX, yTop);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = emit ? 'rgb(' + col.join(',') + ')' : 'rgba(170,180,200,.9)';
+  ctx.fillText('hν=' + E.toFixed(2) + 'eV', phX - 7, (yF + yTop) / 2 + 3);
+  ctx.fillStyle = 'rgba(150,180,215,.6)';
+  ctx.font = '8.5px -apple-system,"Microsoft YaHei",sans-serif';
+  ctx.fillText('λ=' + state.lambda + 'nm', phX - 7, (yF + yTop) / 2 + 14);
+
+  /* --- 逸出后的光电子与最大初动能 --- */
+  ctx.font = '9px ui-monospace,Consolas,monospace';
+  /* 费米面上的束缚电子示意 */
+  ctx.fillStyle = 'rgba(120,200,235,.45)';
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath(); ctx.arc(x0 + 70 + i * 26, yF - 5, 1.8, 0, 6.283); ctx.fill();
+  }
+  if (emit) {
+    ctx.beginPath(); ctx.arc(phX, yTop, 3.6, 0, 6.283);
+    ctx.fillStyle = '#9ff3ff';
+    ctx.shadowColor = '#59e6ff'; ctx.shadowBlur = 10;
+    ctx.fill(); ctx.shadowBlur = 0;
+    /* 单行标注 + 底衬，保证与能级线重叠时依然清晰 */
+    const txt = '光电子  E_k,max=' + Ek.toFixed(2) + ' eV';
+    ctx.font = '8.5px ui-monospace,Consolas,monospace';
+    const tw = ctx.measureText(txt).width;
+    const lx = phX + 8, ly = yTop;
+    ctx.fillStyle = 'rgba(6,12,22,.88)';
+    roundRect(ctx, lx - 4, ly - 8, tw + 8, 16, 8);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(200,250,240,.95)';
+    ctx.textAlign = 'left';
+    ctx.fillText(txt, lx, ly + 3);
+  } else {
+    ctx.fillStyle = 'rgba(255,120,140,.9)';
+    ctx.textAlign = 'center';
+    ctx.font = '10px -apple-system,"Microsoft YaHei",sans-serif';
+    ctx.fillText('hν < W：能量不足，电子无法逸出', phX, yVac + 15);
+    ctx.beginPath(); ctx.arc(phX, yTop, 3.2, 0, 6.283);
+    ctx.fillStyle = '#ff8fa3'; ctx.fill();
+  }
+  ctx.restore();
+}
+function arrow(ctx, xa, ya, xb, yb) {
+  ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(xb, yb); ctx.stroke();
+  const a = Math.atan2(yb - ya, xb - xa);
+  const s = 4.5;
+  ctx.beginPath();
+  ctx.moveTo(xb, yb);
+  ctx.lineTo(xb - s * Math.cos(a - 0.4), yb - s * Math.sin(a - 0.4));
+  ctx.lineTo(xb - s * Math.cos(a + 0.4), yb - s * Math.sin(a + 0.4));
+  ctx.closePath();
+  ctx.fillStyle = ctx.strokeStyle;
+  ctx.fill();
+}
+
+/* ============================================================================
+ * 光电效应 · AI 虚拟仿真实验平台　交互层（ui.js）
+ * ----------------------------------------------------------------------------
+ * DOM 绑定、状态同步、测量记录、数据表、拟合显示、综合评估、报告导出。
+ * ==========================================================================*/
+const BUILD_SIZE = '172.1 KB';
+
+/* ---------------------------- 提示 ---------------------------- */
+function toast(msg, type, ms) {
+  const wrap = $('#toastWrap');
+  if (!wrap) return;
+  while (wrap.children.length >= 2) wrap.removeChild(wrap.firstChild);
+  const el = document.createElement('div');
+  el.className = 'toast' + (type ? ' ' + type : '');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 320);
+  }, ms || 1900);
+}
+
+function stageToast(msg, bad) {
+  const el = $('#stageToast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.toggle('bad', !!bad);
+  el.classList.add('show');
+  clearTimeout(stageToast._t);
+  stageToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function tip(msg, ms) {
+  const el = $('#stageTip');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(tip._t);
+  tip._t = setTimeout(() => el.classList.remove('show'), ms || 4200);
+}
+
+/* ---------------------------- 初始化控件 ---------------------------- */
+function renderMatChips() {
+  const box = $('#matChips');
+  box.innerHTML = '';
+  MATERIALS.forEach(m => {
+    const b = document.createElement('button');
+    b.className = 'mat-chip' + (state.mat === m.id ? ' on' : '');
+    b.dataset.mat = m.id;
+    b.title = m.note;
+    b.innerHTML = '<s style="background:' + m.color + '"></s>' + m.name + ' <span style="opacity:.55;font-size:10px">' + m.sym + '</span>';
+    b.onclick = () => selectMaterial(m.id);
+    box.appendChild(b);
+  });
+  const m = MAT[state.mat];
+  $('#matHint').textContent = m.name + ' ' + m.sym + ' · W = ' + m.phi.toFixed(2) + ' eV';
+}
+
+function renderMatTable() {
+  const tb = $('#matTable');
+  if (!tb) return;
+  tb.innerHTML = MATERIALS.map(m => {
+    const lc = thresholdNm(m.phi);
+    const vis = lc >= 380 ? '<span class="ok">可以</span>' : '<span class="warn">不可以</span>';
+    return '<tr><td>' + m.name + ' ' + m.sym + '</td><td>' + m.phi.toFixed(2) + '</td><td>' + lc.toFixed(0) +
+      '</td><td>' + vis + '</td></tr>';
+  }).join('');
+}
+
+/* ---------------------------- 参数同步 ---------------------------- */
+function syncControls() {
+  $('#rngLambda').value = state.lambda;
+  $('#rngIntensity').value = state.intensity;
+  $('#rngVolt').value = state.voltage;
+  $('#labLambda').textContent = state.lambda + ' nm';
+  $('#labIntensity').textContent = state.intensity + '%';
+  $('#labVolt').textContent = (state.voltage >= 0 ? '+' : '−') + Math.abs(state.voltage).toFixed(2) + ' V';
+  $$('.mat-chip').forEach(c => c.classList.toggle('on', c.dataset.mat === state.mat));
+  const m = MAT[state.mat];
+  $('#matHint').textContent = m.name + ' ' + m.sym + ' · W = ' + m.phi.toFixed(2) + ' eV';
+  $('#swTts').checked = state.tts;
+  $('#swTheory').checked = state.showTheory;
+  $('#swLite').checked = state.lite;
+  $('#btnLight').innerHTML = state.lightOn ? '<span class="ico">💡</span>遮光' : '<span class="ico">🌑</span>开光';
+  $('#btnTts').classList.toggle('off', !state.tts);
+  $('#btnTheory').innerHTML = state.showTheory ? '<span class="ico">👁</span>隐藏理论值' : '<span class="ico">🔍</span>对照理论值';
+}
+
+function setLambda(v, silent) {
+  state.lambda = clamp(Math.round(v), 200, 700);
+  syncControls(); updateHUD(); markObservations();
+  if (!silent) refreshCharts();
+  saveState();
+}
+function setIntensity(v) {
+  state.intensity = clamp(Math.round(v), 1, 100);
+  syncControls(); updateHUD();
+  markObservations();
+  saveState();
+}
+function setVoltage(v) {
+  state.voltage = clamp(Math.round(v * 100) / 100, -5, 3);
+  syncControls(); updateHUD();
+  saveState();
+}
+
+/** 记录学生的探索行为（用于任务判定） */
+function markObservations() {
+  if (!state.lightOn) return;
+  const lc = thresholdNm();
+  if (!hasEmission() && state.lambda > lc + 4) {
+    if (!state.flags.sawRedLimit) {
+      state.flags.sawRedLimit = true;
+      onEvent('redlimit');
+      renderTasks();
+    }
+  }
+  if (hasEmission()) {
+    const arr = state.flags.intensitySet;
+    if (arr.indexOf(state.intensity) < 0) {
+      arr.push(state.intensity);
+      if (arr.length % 3 === 1 && arr.length > 1) onEvent('intensity');
+      renderTasks();
+    }
+  }
+}
+
+/** 同步 AI 通道相关的 UI 状态 */
+function syncLlmUI() {
+  const mode = state.llm.mode || 'builtin';
+  $$('#segLlm button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+  const urlEl = $('#llmUrl'), modelEl = $('#llmModel'), keyEl = $('#llmKey');
+  if (urlEl) urlEl.value = state.llm.url;
+  if (modelEl) modelEl.value = state.llm.model;
+  if (keyEl) keyEl.value = state.llm.key;
+  const dis = mode === 'builtin';
+  [urlEl, modelEl, keyEl].forEach(el => { if (el) { el.disabled = dis; el.style.opacity = dis ? .45 : 1; } });
+  const note = $('#llmNote');
+  if (note) {
+    note.innerHTML = dis
+      ? '内置引擎完全离线、零成本，默认用它就能完成讲解、计算、诊断与评分。<b>无需任何 API Key</b>。'
+      : (mode === 'cloud'
+        ? '当前：<b>云端 API</b>（OpenAI 兼容协议，已预填 DeepSeek）。开放性问题会发给云端大模型，回答更自由；连接失败自动回退内置引擎。'
+        : '当前：<b>本地 LLM</b>（Ollama / LM Studio）。数据不出本机，适合演示"完全离线的大模型"。需先在本机启动服务并允许跨域。');
+  }
+  setEnginePill();
+}
+
+/* ---------------------------- HUD 刷新 ---------------------------- */
+let hudAcc = 0;
+function updateHUD(force) {
+  const E = photonEnergy(state.lambda);
+  const phi = workFunction();
+  const emit = hasEmission();
+  const Us = stoppingVoltage();
+  const I = currentAt(state.voltage);
+
+  const setChip = (id, vTxt, hot) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const i = el.querySelector('i');
+    if (i && i.textContent !== vTxt) i.textContent = vTxt;
+    el.classList.toggle('hot', !!hot);
+    el.classList.toggle('off', !emit);
+  };
+  setChip('chipHv', E.toFixed(2) + ' eV');
+  setChip('chipPhi', phi.toFixed(2) + ' eV');
+  setChip('chipEk', emit ? (E - phi).toFixed(2) + ' eV' : '0 eV', !emit);
+  setChip('chipUs', emit ? (state.showTheory ? (E - phi).toFixed(3) + ' V' : '待测量') : '—');
+
+  $('#curVal').textContent = (I < 0 ? '−' : '') + Math.abs(I).toFixed(2);
+  $('#voltVal').textContent = (state.voltage >= 0 ? '+' : '−') + Math.abs(state.voltage).toFixed(2);
+  $('#stageCaption').innerHTML = MAT[state.mat].name + ' · ' + state.lambda + ' nm · ' + state.intensity + '% · U<sub>AK</sub> = ' +
+    (state.voltage >= 0 ? '+' : '−') + Math.abs(state.voltage).toFixed(2) + ' V';
+
+  const rs = $('#recState');
+  const rt = $('#recTxt');
+  rs.classList.remove('ok', 'bad');
+  const tol = recordTol();
+  if (!state.lightOn) { rt.textContent = '已遮光，无光电流'; rs.classList.add('bad'); }
+  else if (!emit) { rt.textContent = 'hν < W：不发生光电效应'; rs.classList.add('bad'); }
+  else if (Math.abs(I) <= tol) { rt.textContent = '电流已归零 · 可以记录（≤' + tol.toFixed(2) + ' µA）'; rs.classList.add('ok'); }
+  else if (I < 0) { rt.textContent = '已越过遏止电压 · 电压往回调一点'; rs.classList.add('bad'); }
+  else { rt.textContent = '电流 ' + Math.abs(I).toFixed(2) + ' µA · 继续调低电压'; }
+
+  if (force) refreshCharts();
+}
+
+/* ---------------------------- 测量记录 ---------------------------- */
+function recordPoint() {
+  if (!state.lightOn) { toast('已遮光，请先打开光源', 'bad'); return false; }
+  if (!hasEmission()) {
+    toast('hν = ' + photonEnergy(state.lambda).toFixed(2) + ' eV < W，没有光电子逸出', 'bad');
+    stageToast('能量不足，无法发生光电效应', true);
+    return false;
+  }
+  const I = currentAt(state.voltage);
+  const q = recordQuality(I);
+  const rec = {
+    id: uid(),
+    mat: state.mat,
+    lambda: state.lambda,
+    nu: nuOf(state.lambda),
+    Us: Math.round(Math.abs(state.voltage) * 1000) / 1000,
+    Uset: state.voltage,
+    I: Math.round(I * 100) / 100,
+    q: q.k,
+    ts: nowTs()
+  };
+  const dup = state.records.find(r => r.mat === rec.mat && r.lambda === rec.lambda);
+  if (dup) {
+    toast('该波长已记录过，已覆盖', '');
+    state.records = state.records.filter(r => r !== dup);
+  }
+  state.records.push(rec);
+  state.records.sort((a, b) => a.lambda - b.lambda);
+  renderTable(); refreshCharts(); renderTasks(); saveState();
+
+  if (q.k === 'good') {
+    toast('已记录：λ=' + rec.lambda + ' nm, U_s=' + rec.Us.toFixed(2) + ' V', 'good');
+    stageToast('✓ 数据点已记录');
+    if (state.records.filter(r => r.q === 'good').length === 3) onEvent('measure3');
+  } else {
+    toast('电流仍有 ' + Math.abs(I).toFixed(2) + ' µA，该点偏差较大', 'bad');
+    onEvent('badpoint', rec);
+  }
+  return true;
+}
+
+function renderTable() {
+  const tb = $('#dataBody');
+  const empty = $('#dataEmpty');
+  if (!tb) return;
+  if (!state.records.length) {
+    tb.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  tb.innerHTML = state.records.map((r, i) => {
+    const q = recordQuality(r.I === undefined ? 0 : r.I);
+    const badge = r.q === 'good' ? '<span class="q-badge q-good">有效</span>'
+      : (r.q === 'mid' ? '<span class="q-badge q-mid">偏大</span>' : '<span class="q-badge q-bad">无效</span>');
+    return '<tr><td>' + (i + 1) + '</td><td>' + MAT[r.mat].name + '</td><td>' + r.lambda + '</td><td>' +
+      r.nu.toFixed(3) + '</td><td>' + r.Us.toFixed(2) + '</td><td>' + (r.I === undefined ? '—' : r.I.toFixed(2)) +
+      '</td><td>' + badge + '</td><td class="del" data-del="' + r.id + '">✕</td></tr>';
+  }).join('');
+  $$('#dataBody .del').forEach(el => {
+    el.onclick = () => {
+      state.records = state.records.filter(r => r.id !== el.dataset.del);
+      renderTable(); refreshCharts(); renderTasks(); saveState();
+    };
+  });
+}
+
+function renderFit() {
+  const box = $('#fitResult');
+  if (!box) return;
+  const res = doFit();
+  if (!res.ok) {
+    box.innerHTML = '<div class="fit-empty">' +
+      (res.reason === 'need3'
+        ? '至少需要 3 个同一材料的测量点才能拟合（当前 ' + res.n + ' 个）。'
+        : '数据点过于集中，无法拟合：请让波长跨度更大一些。') + '</div>';
+    return;
+  }
+  const errCls = v => Math.abs(v) < 0.05 ? 'err-good' : (Math.abs(v) < 0.12 ? 'err-mid' : 'err-bad');
+  const hint = res.mixed ? '<div class="fit-row" style="color:#ffb020"><span>⚠ 检测到多种材料</span><span>仅用 ' + MAT[res.mat].name + ' 分组拟合</span></div>' : '';
+  box.innerHTML = hint +
+    '<div class="fit-row"><span>拟合方程</span><b>U_s = ' + res.fit.a.toFixed(5) + 'ν ' + (res.fit.b >= 0 ? '+ ' : '− ') + Math.abs(res.fit.b).toFixed(4) + '</b></div>' +
+    '<div class="fit-row"><span>斜率 k（= h/e）</span><b>' + (res.fit.a * 1e-14).toExponential(4) + ' V·s</b></div>' +
+    '<div class="fit-row"><span>实测普朗克常量 h</span><b>' + (res.hExp * 1e34).toFixed(3) + '×10⁻³⁴ J·s</b></div>' +
+    '<div class="fit-row"><span>相对误差</span><span class="err ' + errCls(res.hErr) + '">' + (res.hErr * 100).toFixed(2) + '%</span></div>' +
+    '<div class="fit-row"><span>实测逸出功 W</span><b>' + res.phiExp.toFixed(3) + ' eV</b></div>' +
+    '<div class="fit-row"><span>相对误差</span><span class="err ' + errCls(res.phiErr) + '">' + (res.phiErr * 100).toFixed(2) + '%</span></div>' +
+    '<div class="fit-row"><span>相关系数 R²</span><b>' + res.fit.r2.toFixed(5) + '</b></div>' +
+    '<div class="fit-row"><span>残差 RMS</span><b>' + res.rms.toFixed(4) + ' V</b></div>';
+  const ok = Math.abs(res.hErr) < 0.05 && Math.abs(res.phiErr) < 0.12 && res.n >= 5;
+  if (ok && !state.flags.fitOk) {
+    state.flags.fitOk = true;
+    onEvent('fitok');
+    renderTasks();
+  }
+}
+
+function refreshCharts() {
+  const iv = $('#ivChart'), fc = $('#fitChart'), bc = $('#bandChart');
+  if (iv && iv.offsetParent) drawIVChart(iv);
+  if (fc && fc.offsetParent) drawFitChart(fc);
+  if (bc && bc.offsetParent) drawBandChart(bc);
+  renderFit();
+}
+
+/* ---------------------------- 任务列表 ---------------------------- */
+function renderTasks() {
+  refreshTasks();
+  const list = $('#taskList');
+  if (!list) return;
+  const cur = currentTask();
+  list.innerHTML = TASKS.map(t => {
+    const done = t.check();
+    return '<div class="task-i ' + (done ? 'done' : (cur && cur.id === t.id ? 'cur' : '')) + '" data-task="' + t.id + '">' +
+      '<span class="tick">' + (done ? '✓' : '') + '</span><span>' + t.title + '</span></div>';
+  }).join('');
+  $('#taskProgress').textContent = taskCount() + ' / ' + TASKS.length;
+  $$('#taskList .task-i').forEach(el => {
+    el.onclick = () => {
+      const t = TASKS.find(x => x.id === el.dataset.task);
+      if (t) AIChat.push('ai', '🎯 <b>' + t.title + '</b><br>' + t.hint);
+    };
+  });
+}
+
+/* ---------------------------- AI 辅助找零点 ---------------------------- */
+function autoZero() {
+  if (!state.lightOn) { toast('请先打开光源', 'bad'); return; }
+  if (!hasEmission()) { toast('当前波长低于红限，不存在遏止电压', 'bad'); return; }
+  const Us = stoppingVoltage();
+  /* 二分法在实际电流函数上搜索零点（模拟"仪器自动扫描"）
+     在 V > V* 区域 I > 0，V < V* 区域 I < 0，故 I>0 时收缩上界 */
+  let lo = -5, hi = 1;
+  for (let i = 0; i < 42; i++) {
+    const mid = (lo + hi) / 2;
+    if (currentAt(mid) > 0) hi = mid; else lo = mid;
+  }
+  const Vstar = (lo + hi) / 2;              // ≈ −U_s（负值）
+  const UsMag = Math.round(-Vstar * 100) / 100;
+  setVoltage(-UsMag);
+  state.flags.ranAutoZero = true;
+  stageToast('🤖 零点定位完成：U_AK ≈ −' + UsMag.toFixed(2) + ' V');
+  AIChat.push('ai',
+    '🤖 <b>自动零点扫描</b><br>我从 −5.00 V 向 +1.00 V 做了 42 次二分逼近，' +
+    '光电流在 <span class="hl">U_AK = −' + UsMag.toFixed(2) + ' V</span> 处穿过零点，' +
+    '即 U<sub>s</sub> = ' + UsMag.toFixed(2) + ' V。' +
+    '<span class="fx">U_s = hν/e − W/e = ' + (photonEnergy(state.lambda) / 1).toFixed(3) + ' − ' + workFunction().toFixed(2) + ' = ' + stoppingVoltage().toFixed(3) + ' V</span>' +
+    '<span style="color:#9fb0cc">提示：答辩时建议说明"遏止电压 ≡ 光电流恰好降为零时对应的反向电压"，' +
+    '并解释 U_s = hν/e − W/e 的物理含义。</span>' +
+    '<div class="act"><button data-act="record">立即记录该点</button></div>');
+  refreshCharts();
+  renderTasks();
+  saveState();
+}
+
+/* ---------------------------- 综合评估 ---------------------------- */
+function computeEvaluation() {
+  const res = doFit();
+  const recs = state.records;
+  const good = recs.filter(r => r.q === 'good');
+  const nGood = good.length;
+
+  /* 1. 数据完整度 20 */
+  let d1, t1;
+  if (nGood >= 8) { d1 = 20; t1 = '有效数据点 ' + nGood + ' 个，样本充分。'; }
+  else if (nGood >= 6) { d1 = 17; t1 = '有效数据点 ' + nGood + ' 个，基本充分。'; }
+  else if (nGood >= 5) { d1 = 14; t1 = '有效数据点 ' + nGood + ' 个，建议补充到 6 个以上。'; }
+  else if (nGood >= 3) { d1 = 9; t1 = '有效数据点仅 ' + nGood + ' 个，拟合自由度偏少。'; }
+  else { d1 = nGood * 3; t1 = '有效数据点不足 3 个，无法可靠拟合。'; }
+
+  /* 2. 波长跨度 10 */
+  const lams = good.map(r => r.lambda);
+  const span = lams.length ? Math.max.apply(null, lams) - Math.min.apply(null, lams) : 0;
+  let d2, t2;
+  if (span >= 150) { d2 = 10; t2 = '波长跨度 ' + span + ' nm，覆盖范围优秀。'; }
+  else if (span >= 100) { d2 = 8; t2 = '波长跨度 ' + span + ' nm，覆盖范围良好。'; }
+  else if (span >= 60) { d2 = 6; t2 = '波长跨度 ' + span + ' nm，建议拉大到 100 nm 以上。'; }
+  else if (span >= 30) { d2 = 3; t2 = '波长跨度仅 ' + span + ' nm，截距（逸出功）外推误差大。'; }
+  else { d2 = 1; t2 = '波长跨度过小，几乎无法外推截距。'; }
+
+  /* 3. 数据质量 15 */
+  const bad = recs.length - nGood;
+  const ratio = recs.length ? nGood / recs.length : 0;
+  let d3 = Math.round(ratio * 10);
+  let t3 = recs.length ? ('共 ' + recs.length + ' 条记录，其中 ' + nGood + ' 条电流归零（' + Math.round(ratio * 100) + '%）。') : '尚无记录。';
+  if (res.ok) {
+    if (res.rms < 0.02) { d3 += 5; t3 += ' 残差 RMS ' + res.rms.toFixed(3) + ' V，线性极好。'; }
+    else if (res.rms < 0.05) { d3 += 3; t3 += ' 残差 RMS ' + res.rms.toFixed(3) + ' V，线性尚可。'; }
+    else { d3 += 1; t3 += ' 残差 RMS 偏大（' + res.rms.toFixed(3) + ' V），存在离群点。'; }
+  }
+  if (bad > 0) t3 += ' 有 ' + bad + ' 条记录未把电流调到零点，已在评估中扣分。';
+
+  /* 4. 普朗克常量 20 */
+  let d4 = 0, t4 = '尚未完成拟合。';
+  if (res.ok) {
+    const e = Math.abs(res.hErr);
+    if (e < 0.02) { d4 = 20; t4 = 'h 的相对误差 ' + (res.hErr * 100).toFixed(2) + '%，达到大学物理实验优秀水平。'; }
+    else if (e < 0.05) { d4 = 17; t4 = 'h 的相对误差 ' + (res.hErr * 100).toFixed(2) + '%，结果可靠。'; }
+    else if (e < 0.10) { d4 = 13; t4 = 'h 的相对误差 ' + (res.hErr * 100).toFixed(2) + '%，可接受但仍有改进空间。'; }
+    else if (e < 0.20) { d4 = 7; t4 = 'h 的相对误差 ' + (res.hErr * 100).toFixed(2) + '%，偏差偏大。'; }
+    else { d4 = 3; t4 = 'h 的相对误差 ' + (res.hErr * 100).toFixed(2) + '%，数据或测量方法存在问题。'; }
+  }
+
+  /* 5. 逸出功 15 */
+  let d5 = 0, t5 = '尚未完成拟合。';
+  if (res.ok) {
+    const e = Math.abs(res.phiErr);
+    if (e < 0.03) { d5 = 15; t5 = 'W 的相对误差 ' + (res.phiErr * 100).toFixed(2) + '%，与公认值高度一致。'; }
+    else if (e < 0.08) { d5 = 12; t5 = 'W 的相对误差 ' + (res.phiErr * 100).toFixed(2) + '%，结果合理。'; }
+    else if (e < 0.15) { d5 = 8; t5 = 'W 的相对误差 ' + (res.phiErr * 100).toFixed(2) + '%，截距外推带来较大不确定度。'; }
+    else { d5 = 3; t5 = 'W 的相对误差 ' + (res.phiErr * 100).toFixed(2) + '%，请增大波长跨度后重测。'; }
+  }
+
+  /* 6. 任务与概念 20 */
+  const tc = taskCount();
+  const d6a = Math.round(tc / TASKS.length * 12);
+  const quizScore = state.quiz.score;
+  const d6b = quizScore === null ? 0 : Math.round(quizScore / 100 * 8);
+  const d6 = d6a + d6b;
+  let t6 = '完成任务 ' + tc + '/' + TASKS.length + ' 项（' + d6a + '/12 分）';
+  t6 += quizScore === null ? '；尚未参加随堂测验（0/8 分）。' : '；概念测验得分 ' + quizScore + '（' + d6b + '/8 分）。';
+
+  const dims = [
+    { k: '数据完整度', s: d1, m: 20, t: t1 },
+    { k: '波长跨度', s: d2, m: 10, t: t2 },
+    { k: '数据质量', s: d3, m: 15, t: t3 },
+    { k: '普朗克常量', s: d4, m: 20, t: t4 },
+    { k: '逸出功', s: d5, m: 15, t: t5 },
+    { k: '任务与概念', s: d6, m: 20, t: t6 }
+  ];
+  const total = dims.reduce((a, d) => a + d.s, 0);
+  let grade, gcls;
+  if (total >= 90) { grade = 'A · 优秀'; gcls = 'ok'; }
+  else if (total >= 80) { grade = 'B · 良好'; gcls = 'ok'; }
+  else if (total >= 70) { grade = 'C · 中等'; gcls = ''; }
+  else if (total >= 60) { grade = 'D · 及格'; gcls = 'warn'; }
+  else { grade = 'E · 待改进'; gcls = 'bad'; }
+  return {
+    total: total, grade: grade, gcls: gcls, dims: dims, res: res,
+    n: nGood, span: span, hasFit: res.ok,
+    ts: nowTs()
+  };
+}
+
+function evaluate() {
+  const ev = computeEvaluation();
+  state.evaluate = ev;
+  const box = $('#evalBox');
+  box.innerHTML =
+    '<div class="eval-score"><div class="eval-num">' + ev.total + '<small>/100</small></div>' +
+    '<div class="eval-meta"><div class="eval-grade">' + ev.grade + '</div>' +
+    '<div class="eval-sub">有效点 ' + ev.n + ' 个 · 波长跨度 ' + ev.span + ' nm · ' + (ev.hasFit ? '已完成拟合' : '未完成拟合') + '</div></div></div>' +
+    ev.dims.map(d => {
+      const p = clamp(d.s / d.m, 0, 1) * 100;
+      return '<div class="dim"><div class="dim-top"><span>' + d.k + '</span><b>' + d.s + ' / ' + d.m + '</b></div>' +
+        '<div class="bar"><i style="width:' + p.toFixed(0) + '%"></i></div><p>' + esc(d.t) + '</p></div>';
+    }).join('');
+
+  if (ev.total >= 75) { state.flags.evaluated = true; }
+  renderTasks();
+  saveState();
+  AIChat.pushEvaluation(ev);
+  return ev;
+}
+
+/* ---------------------------- 实验报告导出 ---------------------------- */
+function buildReport() {
+  const ev = state.evaluate || computeEvaluation();
+  const res = doFit();
+  const L = [];
+  L.push('# 光电效应虚拟仿真实验 · 实验报告');
+  L.push('');
+  L.push('生成时间：' + new Date().toLocaleString('zh-CN'));
+  L.push('');
+  L.push('## 一、实验参数');
+  L.push('- 阴极材料：' + MAT[state.mat].name + '（W = ' + MAT[state.mat].phi.toFixed(2) + ' eV，红限 ' + thresholdNm().toFixed(0) + ' nm）');
+  L.push('- 当前波长：' + state.lambda + ' nm，光强：' + state.intensity + '%');
+  L.push('');
+  L.push('## 二、测量数据（' + state.records.length + ' 条）');
+  L.push('');
+  L.push('| # | 材料 | λ/nm | ν/10^14Hz | U_s/V | I/µA | 质量 |');
+  L.push('|---|---|---|---|---|---|---|');
+  state.records.forEach((r, i) => {
+    L.push('| ' + (i + 1) + ' | ' + MAT[r.mat].name + ' | ' + r.lambda + ' | ' + r.nu.toFixed(3) + ' | ' +
+      r.Us.toFixed(2) + ' | ' + (r.I === undefined ? '—' : r.I.toFixed(2)) + ' | ' + (r.q === 'good' ? '有效' : '待改进') + ' |');
+  });
+  L.push('');
+  L.push('## 三、数据处理');
+  if (res.ok) {
+    L.push('- 拟合方程：U_s = ' + res.fit.a.toFixed(5) + ' ν ' + (res.fit.b >= 0 ? '+ ' : '− ') + Math.abs(res.fit.b).toFixed(4) + '（ν 单位 10^14 Hz）');
+    L.push('- 实测普朗克常量：h = ' + (res.hExp * 1e34).toFixed(3) + '×10^-34 J·s，相对误差 ' + (res.hErr * 100).toFixed(2) + '%');
+    L.push('- 实测逸出功：W = ' + res.phiExp.toFixed(3) + ' eV，相对误差 ' + (res.phiErr * 100).toFixed(2) + '%');
+    L.push('- 相关系数 R² = ' + res.fit.r2.toFixed(5) + '，残差 RMS = ' + res.rms.toFixed(4) + ' V');
+  } else {
+    L.push('- 数据点不足，未完成拟合。');
+  }
+  L.push('');
+  L.push('## 四、AI 综合评估：' + ev.total + ' / 100（' + ev.grade + '）');
+  ev.dims.forEach(d => { L.push('- **' + d.k + '** ' + d.s + '/' + d.m + '：' + d.t); });
+  L.push('');
+  L.push('## 五、结论');
+  L.push('通过测量不同波长下光电子的遏止电压，得到 U_s–ν 直线。其斜率 k = h/e 与普朗克常量一致，' +
+    '截距对应阴极材料的逸出功，验证了爱因斯坦光电方程 hν = W + E_k,max。实验同时表明：' +
+    '遏止电压只由入射光频率与材料逸出功决定，与光强无关；光强只改变饱和光电流的大小。');
+  L.push('');
+  L.push('---');
+  L.push('*本报告由光电效应 AI 虚拟仿真实验平台自动生成。*');
+  return L.join('\n');
+}
+
+function exportReport() {
+  const md = buildReport();
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '光电效应实验报告_' + new Date().toISOString().slice(0, 10) + '.md';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast('实验报告已导出（Markdown，可用 Word 打开）', 'good');
+}
+
+/* ---------------------------- 标签页 ---------------------------- */
+function setTab(name) {
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  $$('.pane').forEach(p => p.classList.toggle('active', p.dataset.pane === name));
+  const act = $('.tab.active');
+  const ink = $('#tabInk');
+  if (act && ink) {
+    ink.style.left = act.offsetLeft + 'px';
+    ink.style.width = act.offsetWidth + 'px';
+  }
+  setTimeout(refreshCharts, 30);
+  if (name === 'data') renderTable();
+}
+
+/* ---------------------------- 事件绑定 ---------------------------- */
+function bindEvents() {
+  $('#rngLambda').addEventListener('input', e => setLambda(+e.target.value));
+  $('#rngIntensity').addEventListener('input', e => setIntensity(+e.target.value));
+  $('#rngVolt').addEventListener('input', e => setVoltage(+e.target.value));
+  $$('[data-dv]').forEach(b => b.onclick = () => setVoltage(state.voltage + parseFloat(b.dataset.dv)));
+  $('#btnZero').onclick = () => setVoltage(0);
+  $('#btnRecord').onclick = () => recordPoint();
+  $('#btnLight').onclick = () => {
+    state.lightOn = !state.lightOn;
+    syncControls(); updateHUD();
+    stageToast(state.lightOn ? '光源已打开' : '已遮光');
+    saveState();
+  };
+  $('#btnAutoZero').onclick = () => autoZero();
+  $('#btnTheory').onclick = () => {
+    state.showTheory = !state.showTheory;
+    syncControls(); updateHUD(true); saveState();
+    toast(state.showTheory ? '已显示理论参考值（仅用于自检）' : '已隐藏理论参考值');
+  };
+  $('#btnClear').onclick = () => {
+    if (!state.records.length) return;
+    if (confirm('确定清空全部测量记录吗？')) {
+      state.records = []; state.flags.fitOk = false; state.flags.evaluated = false;
+      renderTable(); refreshCharts(); renderTasks(); saveState();
+      $('#evalBox').innerHTML = '';
+    }
+  };
+  $('#btnExport').onclick = () => exportReport();
+  $('#btnFit').onclick = () => { renderFit(); drawFitChart($('#fitChart')); };
+  $('#btnEvaluate').onclick = () => { evaluate(); toast('AI 评估完成', 'good'); };
+  $('#btnPrint').onclick = () => {
+    setTab('data');
+    setTimeout(() => window.print(), 120);
+  };
+  $('#btnHelp').onclick = () => $('#helpModal').classList.add('show');
+  $('#btnCloseHelp').onclick = () => $('#helpModal').classList.remove('show');
+  $('#helpModal').onclick = e => { if (e.target.id === 'helpModal') $('#helpModal').classList.remove('show'); };
+  $('#btnTts').onclick = () => {
+    state.tts = !state.tts;
+    syncControls(); saveState();
+    if (!state.tts && window.speechSynthesis) speechSynthesis.cancel();
+    toast(state.tts ? '语音朗读已开启' : '语音朗读已关闭');
+  };
+  $$('.tab').forEach(t => t.onclick = () => setTab(t.dataset.tab));
+  $$('#quickChips button').forEach(b => b.onclick = () => ask(b.dataset.q));
+
+  $('#swTts').onchange = e => { state.tts = e.target.checked; syncControls(); saveState(); };
+  $('#swTheory').onchange = e => { state.showTheory = e.target.checked; syncControls(); updateHUD(true); saveState(); };
+  $('#swLite').onchange = e => {
+    state.lite = e.target.checked; Scene.lite = state.lite;
+    if (state.lite) { Scene.photons.length = 0; Scene.electrons.length = 0; }
+    saveState();
+  };
+  /* AI 通道切换 */
+  $$('#segLlm button').forEach(b => {
+    b.onclick = () => {
+      const mode = b.dataset.mode;
+      if (mode === state.llm.mode) return;
+      state.llm.mode = mode;
+      if (LLM_PRESETS[mode]) {
+        state.llm.url = LLM_PRESETS[mode].url;
+        state.llm.model = LLM_PRESETS[mode].model;
+        state.llm.ready = false;
+      }
+      syncLlmUI(); saveState();
+      const msg = mode === 'builtin'
+        ? '已切回内置引擎：完全离线、零成本，讲解 / 计算 / 诊断 / 评分都不受影响。'
+        : mode === 'cloud'
+          ? '已切到<b>云端 API</b>（DeepSeek）。请在下方填写你自己的 API Key——它只保存在这台设备的浏览器里，源码中没有任何密钥。填好后点「测试连接」。'
+          : '已切到<b>本地 LLM</b>。请确认本机已启动 Ollama / LM Studio 等 OpenAI 兼容服务（默认 http://127.0.0.1:11434），并允许跨域访问。';
+      AIChat.push('ai', msg);
+    };
+  });
+  $('#llmUrl').value = state.llm.url;
+  $('#llmModel').value = state.llm.model;
+  $('#llmKey').value = state.llm.key;
+  ['llmUrl', 'llmModel', 'llmKey'].forEach(id => {
+    const el = $('#' + id);
+    el.onchange = () => {
+      state.llm.url = $('#llmUrl').value.trim();
+      state.llm.model = $('#llmModel').value.trim();
+      state.llm.key = $('#llmKey').value.trim();
+      state.llm.ready = false;
+      syncLlmUI(); saveState();
+    };
+  });
+  syncLlmUI();
+  $('#btnTestLlm').onclick = () => testLLM();
+  $('#btnReset').onclick = () => {
+    if (!confirm('恢复默认设置并清空全部本地数据？')) return;
+    try { localStorage.removeItem(STORE_KEY); } catch (e) { }
+    location.reload();
+  };
+
+  /* 键盘快捷键 */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea') return;
+    if (e.key === 'ArrowLeft') { setLambda(state.lambda - 5); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { setLambda(state.lambda + 5); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { setVoltage(state.voltage + 0.02); e.preventDefault(); }
+    else if (e.key === 'ArrowDown') { setVoltage(state.voltage - 0.02); e.preventDefault(); }
+    else if (e.key === 'r' || e.key === 'R') recordPoint();
+    else if (e.key === 'l' || e.key === 'L') $('#btnLight').click();
+  });
+
+  window.addEventListener('resize', () => {
+    Scene.resize(); Meter.resize();
+    setTimeout(refreshCharts, 60);
+  });
+}
+
+/* ---------------------------- 一键应用参数 ---------------------------- */
+function applyParams(p) {
+  if (p.mat && MAT[p.mat]) state.mat = p.mat;
+  if (p.lambda) state.lambda = clamp(Math.round(p.lambda), 200, 700);
+  syncControls(); updateHUD(true); renderMatChips(); saveState();
+  stageToast('参数已同步到实验台');
+}
+
+/* ============================================================================
+ * 光电效应 · AI 虚拟仿真实验平台　AI 层（ai.js）
+ * ----------------------------------------------------------------------------
+ * 原创的轻量化 AI 引擎，包含四个可独立工作的模块：
+ *   ① 本地知识推理（意图路由 + 知识库 + 现场计算）
+ *   ② 实验状态感知（根据学生当前参数主动插话、纠错）
+ *   ③ 概念评估（开放式问答的关键概念覆盖度评分）
+ *   ④ 可选本地 LLM 通道（OpenAI 兼容协议，离线增强）
+ * 所有模块都不依赖网络；接入本地大模型后能力可进一步增强。
+ * ==========================================================================*/
+
+/* ============================================================================
+ * 一、对话 UI
+ * ==========================================================================*/
+const AIChat = {
+  el: null, typingEl: null,
+
+  init() {
+    this.el = $('#messages');
+    this.el.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const act = b.dataset.act;
+      if (!act) return;
+      switch (act) {
+        case 'record': recordPoint(); break;
+        case 'clean': {
+          const before = state.records.length;
+          state.records = state.records.filter(r => r.q === 'good');
+          renderTable(); refreshCharts(); renderTasks(); saveState();
+          this.push('ai', '已剔除 ' + (before - state.records.length) + ' 条未归零的记录，现在剩 ' + state.records.length + ' 条有效数据。');
+          break;
+        }
+        case 'fit': setTab('data'); renderFit(); drawFitChart($('#fitChart')); break;
+        case 'evaluate': setTab('data'); evaluate(); break;
+        case 'auto': autoZero(); break;
+        case 'quiz': quizStart(); break;
+        case 'quizNext': quizAsk(); break;
+        case 'quizSkip': {
+          if (state.quiz.idx < 0) state.quiz.idx = 0;
+          state.quiz.idx++;
+          if (state.quiz.idx >= QUIZ.length) quizFinish(); else quizAsk();
+          break;
+        }
+        case 'apply': applyParams({ mat: b.dataset.mat, lambda: +b.dataset.lam }); break;
+        case 'theory': $('#btnTheory').click(); break;
+        case 'tip': tip(b.dataset.tip || ''); break;
+      }
+    });
+  },
+
+  push(role, html, opts) {
+    opts = opts || {};
+    if (!this.el) return;
+    const item = { role: role, html: html, text: opts.text || '', ts: nowTs() };
+    state.chat.push(item);
+    if (state.chat.length > 60) state.chat.shift();
+    const div = document.createElement('div');
+    div.className = 'msg ' + (role === 'me' ? 'me' : 'ai');
+    div.innerHTML = '<div class="av">' + (role === 'me' ? '🧑' : '🤖') + '</div><div class="bubble">' + html + '</div>';
+    this.el.appendChild(div);
+    this.el.scrollTop = this.el.scrollHeight;
+    if (role === 'ai' && state.tts && !opts.silent) speak(html);
+    saveState();
+    return item;
+  },
+
+  typing(on) {
+    if (!this.el) return;
+    if (on) {
+      if (this.typingEl) return;
+      const d = document.createElement('div');
+      d.className = 'msg ai';
+      d.innerHTML = '<div class="av">🤖</div><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div>';
+      this.el.appendChild(d);
+      this.el.scrollTop = this.el.scrollHeight;
+      this.typingEl = d;
+    } else if (this.typingEl) {
+      this.typingEl.remove();
+      this.typingEl = null;
+    }
+  },
+
+  restore() {
+    if (!this.el) return;
+    this.el.innerHTML = '';
+    const list = state.chat.slice(-30);
+    if (!list.length) { this.welcome(); return; }
+    list.forEach(m => {
+      const div = document.createElement('div');
+      div.className = 'msg ' + (m.role === 'me' ? 'me' : 'ai');
+      div.innerHTML = '<div class="av">' + (m.role === 'me' ? '🧑' : '🤖') + '</div><div class="bubble">' + m.html + '</div>';
+      this.el.appendChild(div);
+    });
+    this.el.scrollTop = this.el.scrollHeight;
+  },
+
+  welcome() {
+    const m = MAT[state.mat];
+    this.push('ai',
+      '<h4>你好，我是你的 AI 实验导师 👋</h4>' +
+      '这是一个可交互、可对话、可评估的光电效应虚拟实验室。你可以：' +
+      '<ul><li>拖动左侧滑块做实验，我会实时解读现象；</li>' +
+      '<li>用一句话<b>直接指挥实验台</b>：试试点下面的「对话式调参」，或输入「换成锌」「电压归零」；</li>' +
+      '<li>问我物理问题，我会<b>按你的参数现场算给你看</b>；</li>' +
+      '<li>测完数据后让我评估，我会诊断误差来源。</li></ul>' +
+      '现在阴极是 <span class="hl">' + m.name + '（W=' + m.phi.toFixed(2) + ' eV）</span>，' +
+      '光源 <span class="hl">' + state.lambda + ' nm</span>，' +
+      (hasEmission() ? '满足 hν &gt; W，有光电子逸出。' : '<span class="warn">hν &lt; W，暂时没有光电子。</span>') +
+      '<div class="act"><button data-act="quiz">先测一测我的水平</button><button data-act="auto">帮我找遏止电压</button></div>',
+      { silent: true });
+  },
+
+  /** 评估结果转成对话 */
+  pushEvaluation(ev) {
+    const res = ev.res;
+    let html = '<h4>🧪 实验综合评估：' + ev.total + ' / 100（' + ev.grade + '）</h4>';
+    html += '<ul>' + ev.dims.map(d => '<li>' + d.k + ' <b>' + d.s + '/' + d.m + '</b>：' + esc(d.t) + '</li>').join('') + '</ul>';
+    if (res.ok) {
+      html += '<span class="fx">h(实测) = ' + (res.hExp * 1e34).toFixed(3) + '×10⁻³⁴ J·s（误差 ' + (res.hErr * 100).toFixed(2) + '%）<br>' +
+        'W(实测) = ' + res.phiExp.toFixed(3) + ' eV（误差 ' + (res.phiErr * 100).toFixed(2) + '%）</span>';
+    }
+    html += '<b>下一步建议：</b>' + nextSuggestion(ev);
+    const bad = state.records.filter(r => r.q !== 'good').length;
+    html += '<div class="act">' +
+      (bad ? '<button data-act="clean">剔除 ' + bad + ' 条无效点</button>' : '') +
+      '<button data-act="fit">查看拟合图</button><button data-act="quiz">补做概念测验</button></div>';
+    this.push('ai', html);
+  }
+};
+
+function nextSuggestion(ev) {
+  if (!ev.hasFit) return '先在<b>同一材料</b>下记录至少 3 个不同波长的遏止电压，再做拟合。';
+  const worst = ev.dims.slice().sort((a, b) => (a.s / a.m) - (b.s / b.m))[0];
+  if (worst.k === '波长跨度') return '把测量波长拉开到 100 nm 以上（例如 250、300、365、405、436 nm），截距更准，逸出功误差会显著下降。';
+  if (worst.k === '数据完整度') return '再补 3–5 个波长点，样本越多拟合越稳定。';
+  if (worst.k === '数据质量') return '记录前务必把电流调到 0.00 µA 附近，否则该点会明显偏离直线。';
+  if (worst.k === '普朗克常量') return '检查是否在同一材料下测量、波长跨度是否足够；斜率对截距不敏感，斜率偏差大通常来自跨材料混测。';
+  if (worst.k === '逸出功') return '截距是外推到 ν=0 得到的，波长跨度小时外推误差被放大，建议增加长波侧（靠近红限）的数据点。';
+  return '数据质量不错，可以再补做概念测验拿满分。';
+}
+
+/* ============================================================================
+ * 二、本地知识推理引擎
+ * ==========================================================================*/
+
+/** 文本归一化 */
+function norm(s) {
+  return String(s).toLowerCase()
+    .replace(/[\s，。？！、；;：:,.?!“”"'（）()\[\]【】<>《》~—\-_/\\]/g, '')
+    .replace(/遏止/g, '遏止');
+}
+
+/** 知识库：每条含关键词、标题、回答（可含现场数据） */
+const KB = [
+  {
+    id: 'einstein',
+    keys: ['爱因斯坦方程', '光电方程', 'hv=w', '公式', '方程是什么', '能量守恒', '爱因斯坦光电'],
+    title: '爱因斯坦光电方程',
+    body: () => '<h4>爱因斯坦光电方程</h4>' +
+      '<span class="fx">hν = W + E_k,max</span>' +
+      '入射光子把能量 <b>hν</b> 一次性交给一个电子；电子逸出金属表面至少要克服逸出功 <b>W</b>，' +
+      '剩下的部分成为它的最大初动能 <b>E_k,max</b>。<br>' +
+      '再用反向电压把最快的电子刚好拦住，就得到 <span class="fx">eU_s = E_k,max</span>，' +
+      '两式合并即 <span class="fx">U_s = (h/e)ν − W/e</span>。<br>' +
+      '<span style="color:#9fb0cc">这个方程最关键的三个"反常"：存在红限、遏止电压只与频率有关、效应几乎瞬时发生——经典波动理论一个都解释不了。</span>'
+  },
+  {
+    id: 'stopping',
+    keys: ['遏止电压', '截止电压', 'us是什么', '反向电压', '遏止电位', '电流为零', '没有电流', '电流变零', '电流归零', '为什么没有电流'],
+    title: '遏止电压 U_s',
+    body: () => {
+      const Us = stoppingVoltage();
+      return '<h4>遏止电压 U<sub>s</sub></h4>' +
+        '把阳极电位调得比阴极低（U<sub>AK</sub> &lt; 0），极间电场就会把光电子往回推。当反向电压刚好使<b>最快的电子也到不了阳极</b>时，电流降为零，这个电压就是遏止电压 U<sub>s</sub>。' +
+        '<span class="fx">eU_s = E_k,max = hν − W</span>' +
+        (hasEmission()
+          ? '当前 λ = <span class="hl">' + state.lambda + ' nm</span>、W = <span class="hl">' + workFunction().toFixed(2) + ' eV</span>，所以 U<sub>s</sub> = ' + (photonEnergy(state.lambda).toFixed(3)) + ' − ' + workFunction().toFixed(2) + ' = <span class="hl">' + Us.toFixed(3) + ' V</span>。'
+          : '<span class="warn">当前 hν &lt; W，不存在遏止电压（根本没有光电子）。</span>') +
+        '<br>注意：U<sub>s</sub> 只由频率和材料决定，<b>与光强无关</b>——这是光的量子性最直接的证据。';
+    }
+  },
+  {
+    id: 'threshold',
+    keys: ['红限', '截止频率', '阈值频率', '最低频率', '临界频率', '最大波长', '没有电子', '没电子', '不发光', '没反应', '超过红限', '波长变大', '波长调大', '没有光电子', '不出电子'],
+    title: '红限频率与红限波长',
+    body: () => {
+      const lc = thresholdNm();
+      return '<h4>红限（截止）频率 ν<sub>c</sub></h4>' +
+        '当 hν 刚好等于 W 时，电子逸出后动能为零，这时的频率就是红限：' +
+        '<span class="fx">ν_c = W/h　　λ_c = hc/W = 1239.84/W(eV) nm</span>' +
+        '当前材料 <b>' + MAT[state.mat].name + '</b>：W = ' + workFunction().toFixed(2) + ' eV → ' +
+        'λ<sub>c</sub> = <span class="hl">' + lc.toFixed(1) + ' nm</span>，ν<sub>c</sub> = <span class="hl">' + (CONST.c / (lc * 1e-9) / 1e14).toFixed(3) + '×10¹⁴ Hz</span>。<br>' +
+        '把波长调到 ' + lc.toFixed(0) + ' nm 以上（光变得更"红"），无论光强多大都不会有光电子——因为单个光子的能量已经不够了。' +
+        '<div class="act"><button data-act="apply" data-mat="' + state.mat + '" data-lam="' + Math.round(lc + 12) + '">跳到红限外侧试试</button></div>';
+    }
+  },
+  {
+    id: 'workfunction',
+    keys: ['逸出功', '脱出功', '功函数', 'w是什么', '为什么不同材料'],
+    title: '逸出功 W',
+    body: () => '<h4>逸出功 W</h4>' +
+      '金属里的电子被原子核束缚，要跑出来至少要付出一份"门票钱"，这就是逸出功。它由材料本身决定，与光照毫无关系。' +
+      '<span class="fx">W = hν_c = hc/λ_c</span>' +
+      '当前材料 <b>' + MAT[state.mat].name + '</b>：W = <span class="hl">' + workFunction().toFixed(2) + ' eV</span>，红限 ' + thresholdNm().toFixed(0) + ' nm。' +
+      '<br>碱金属（铯 2.14 eV、钾 2.30 eV）逸出功小，可见光就能触发；锌、铜、铂的逸出功大，必须用紫外光。' +
+      '<span style="color:#9fb0cc">这也是为什么"锌板实验"要用弧光灯中的紫外线照射。</span>'
+  },
+  {
+    id: 'intensity',
+    keys: ['光强', '亮度', '越亮', '光强越大', '饱和电流', '电流大小', '为什么变亮', '更亮', '变亮', '调亮', '调暗'],
+    title: '光强的作用',
+    body: () => '<h4>光强到底改变了什么？</h4>' +
+      '光强越大 → 单位时间打到阴极的<b>光子数</b>越多 → 逸出的光电子数越多 → <b>饱和光电流</b>越大。' +
+      '但每个光子的能量 hν 没变，所以光电子的<b>最大初动能不变、遏止电压不变</b>。' +
+      '<span class="fx">I_sat ∝ 光强（频率不变）　　U_s 与光强无关</span>' +
+      '当前光强 ' + state.intensity + '%，饱和电流约 ' + satCurrent().toFixed(2) + ' µA。' +
+      '<div class="act"><button data-act="apply" data-mat="' + state.mat + '" data-lam="' + state.lambda + '">把光强调到 100% 对比</button></div>' +
+      '<span style="color:#9fb0cc">顺带一提：在光功率不变的前提下提高频率，光子数变少，饱和电流反而会下降。</span>'
+  },
+  {
+    id: 'whyzero',
+    keys: ['为什么电流为零', '电流为零', '电流到零', '归零', '降到零', '不能到零', '漏电流'],
+    title: '电流为什么会归零',
+    body: () => {
+      const Us = stoppingVoltage();
+      return '<h4>为什么反向电压足够大时电流为零</h4>' +
+        '光电子离开阴极时的动能有大有小（0 ~ E_k,max）。反向电压给每个电子做负功 e|U|。' +
+        '当 e|U| &lt; E_k,max 时，动能最大的那批电子还能冲到阳极，电流只是变小；' +
+        '当 e|U| 恰好等于 E_k,max 时，最快的电子也刚好在阳极前停下，电流降为零。' +
+        (hasEmission() ? '<br>当前理论零点应在 U<sub>AK</sub> = <span class="hl">−' + Us.toFixed(3) + ' V</span>。' : '') +
+        '<br>真实仪器中，由于阳极的光电发射、极间漏电、暗电流，电流只能<b>近似</b>为零，所以判断零点要"从正电流一侧逼近"。' +
+        '<div class="act"><button data-act="auto">让 AI 扫一遍零点</button></div>';
+    }
+  },
+  {
+    id: 'slope',
+    keys: ['斜率', 'he', '为什么斜率', '直线', '图线', '图像', '截距'],
+    title: 'U_s–ν 图线的物理意义',
+    body: () => {
+      const res = doFit();
+      return '<h4>U<sub>s</sub>–ν 图线：一条直线</h4>' +
+        '<span class="fx">U_s = (h/e)·ν − W/e</span>' +
+        '斜率 <b>h/e = 4.1357×10⁻¹⁵ V·s</b>，只由普朗克常量决定，<b>换任何材料斜率都不变</b>；' +
+        '纵轴截距是 −W/e，横轴截距就是红限频率 ν<sub>c</sub>。' +
+        '<br>所以这个实验的本质是：<b>用电压测出普朗克常量</b>。' +
+        (res.ok ? '<br>你的实测斜率对应 h = ' + (res.hExp * 1e34).toFixed(3) + '×10⁻³⁴ J·s，误差 ' + (res.hErr * 100).toFixed(2) + '%。' : '');
+    }
+  },
+  {
+    id: 'classical',
+    keys: ['经典', '波动理论', '为什么经典', '麦克斯韦', '波动说', '失败'],
+    title: '经典波动理论的三朵乌云',
+    body: () => '<h4>为什么经典波动理论解释不了光电效应</h4>' +
+      '<ul><li><b>红限</b>：波动说认为只要光够强、照得够久，电子总能攒够能量逸出；实验却是频率不够就永远没有。</li>' +
+      '<li><b>遏止电压</b>：波动说预期光越强电子动能越大；实验表明 U<sub>s</sub> 与光强无关，只随频率线性增大。</li>' +
+      '<li><b>瞬时性</b>：波动说估计微弱光需要几分钟才能攒够能量；实验测得延迟小于 10⁻⁹ s。</li></ul>' +
+      '爱因斯坦用"光量子"一次性解决问题：能量是一份一份被吸收的——这一份不够，再多份也没用。'
+  },
+  {
+    id: 'instant',
+    keys: ['瞬时', '延迟', '为什么立刻', '时间'],
+    title: '光电效应的瞬时性',
+    body: () => '<h4>为什么几乎是瞬时的</h4>' +
+      '光子被单个电子一次性吸收，不需要"攒能量"的过程，因此延迟极短（&lt;10⁻⁹ s）。' +
+      '经典波动模型则要求电子从连续的波场中逐渐积累能量，弱光下需要数分钟，与实验矛盾。'
+  },
+  {
+    id: 'procedure',
+    keys: ['步骤', '怎么做', '怎么测', '教我', '流程', '操作', '实验方法', '下一步'],
+    title: '实验步骤',
+    body: () => guideText()
+  },
+  {
+    id: 'error',
+    keys: ['误差', '不确定度', '为什么不准', '偏差', '误差分析'],
+    title: '误差来源分析',
+    body: () => '<h4>误差从哪里来</h4>' +
+      '<ul><li><b>零点判断误差</b>：真实电流只能近似归零，反向漏电流使零点模糊。减小办法：从正电流一侧逐格逼近。</li>' +
+      '<li><b>波长跨度不足</b>：截距靠外推到 ν=0，跨度小则外推误差被放大，逸出功误差通常比 h 的误差大。</li>' +
+      '<li><b>混用材料</b>：不同材料 W 不同，混在一起拟合会得到毫无意义的斜率。</li>' +
+      '<li><b>电压读数分辨力</b>：滑块最小步长 0.01 V，对较小的 U<sub>s</sub> 相对误差更大。</li></ul>' +
+      '降低误差的实操建议：<b>同一材料、波长跨度 ≥100 nm、点数 ≥6、记录前把电流压到 0.00 µA</b>。'
+  },
+  {
+    id: 'saturation',
+    keys: ['饱和', '为什么饱和', '电流不再增大'],
+    title: '为什么电流会饱和',
+    body: () => '<h4>饱和光电流</h4>' +
+      '正向电压足够大时，阴极发出的<b>全部</b>光电子都被阳极收集，再增大电压也不能增加电子数，电流达到平台——饱和电流。' +
+      '<span class="fx">I_sat ∝ 光强（频率固定）</span>' +
+      '所以饱和电流大小反映的是"每秒有多少个光子被吸收"，而不是"每个光子有多少能量"。'
+  },
+  {
+    id: 'wave',
+    keys: ['波粒二象性', '光子是什么', '光是什么', '量子'],
+    title: '光的波粒二象性',
+    body: () => '<h4>光既是波又是粒子</h4>' +
+      '干涉、衍射里光是波；光电效应里光是一份一份的能量子 E = hν。' +
+      '两者并不矛盾：<b>hν</b> 描述"一份能量有多大"（粒子性），<b>ν</b> 来自波动的频率描述。' +
+      '光电效应正是历史上第一个迫使人们接受光量子概念的实验（1905 年爱因斯坦提出，1921 年诺贝尔物理学奖）。'
+  },
+  {
+    id: 'planck',
+    keys: ['普朗克常量', '普朗克常数', 'h是多少', '6.63'],
+    title: '普朗克常量',
+    body: () => '<h4>普朗克常量 h</h4>' +
+      '<span class="fx">h = 6.62607015×10⁻³⁴ J·s　　h/e = 4.135667696×10⁻¹⁵ V·s</span>' +
+      '2019 年国际单位制改革后，h 被定义为<b>精确值</b>，安培等基本单位由它导出。' +
+      '在光电效应实验中，h/e 就是 U<sub>s</sub>–ν 直线的斜率，所以这个实验可以"称"出普朗克常量。'
+  }
+];
+
+/** 按关键词命中打分，选出最相关的知识条目 */
+function matchKB(text) {
+  const t = norm(text);
+  let best = null, bestScore = 0;
+  KB.forEach(k => {
+    let s = 0, hits = 0;
+    k.keys.forEach(key => {
+      const nk = norm(key);
+      if (nk && t.indexOf(nk) >= 0) { s += nk.length * 2; hits++; }
+    });
+    /* 标题模糊命中 */
+    if (hits && bestScore < s) { bestScore = s; best = k; }
+  });
+  return bestScore >= 4 ? best : null;
+}
+
+/* ---------------------------- 槽位抽取 ---------------------------- */
+function extractLambda(t) {
+  const m = t.match(/(\d{3}(?:\.\d+)?)\s*(nm|纳米|毫微米)/i);
+  if (m) return Math.round(parseFloat(m[1]));
+  const m2 = t.match(/(?:波长|λ|lambda)\D{0,4}(\d{3})/i);
+  if (m2) return parseInt(m2[1], 10);
+  return null;
+}
+function extractMaterial(t) {
+  const lower = t.toLowerCase();
+  for (let i = 0; i < MATERIALS.length; i++) {
+    const m = MATERIALS[i];
+    if (t.indexOf(m.name) >= 0) return m.id;
+    const re = new RegExp('\\b' + m.sym.toLowerCase() + '\\b', 'i');
+    if (re.test(lower)) return m.id;
+  }
+  return null;
+}
+function extractVoltage(t) {
+  const m = t.match(/(-?\d+(?:\.\d+)?)\s*(v|伏|伏特)/i);
+  return m ? parseFloat(m[1]) : null;
+}
+
+/* ---------------------------- 现场计算技能 ---------------------------- */
+function computeAnswer(text) {
+  const lam = extractLambda(text);
+  const matId = extractMaterial(text) || state.mat;
+  const m = MAT[matId];
+  const t = norm(text);
+  const askRed = t.indexOf('红限') >= 0 || t.indexOf('截止频率') >= 0 || t.indexOf('临界波长') >= 0;
+
+  if (askRed) {
+    const lc = thresholdNm(m.phi);
+    return '<h4>计算：' + m.name + '的红限</h4>' +
+      '<span class="fx">λ_c = hc/W = 1239.84 / ' + m.phi.toFixed(2) + ' = ' + lc.toFixed(1) + ' nm</span>' +
+      '对应红限频率 ν<sub>c</sub> = c/λ<sub>c</sub> = <span class="hl">' + (CONST.c / (lc * 1e-9) / 1e14).toFixed(3) + '×10¹⁴ Hz</span>。<br>' +
+      (lc >= 380 ? '落在可见光区（' + (lc > 700 ? '红光外侧' : '可见光') + '），普通灯光就能触发。' : '落在紫外区，必须用紫外光照射。') +
+      '<div class="act"><button data-act="apply" data-mat="' + matId + '" data-lam="' + Math.round(lc) + '">让实验台对准红限</button></div>';
+  }
+
+  if (lam !== null) {
+    const E = CONST.HC / lam;
+    const phi = m.phi;
+    const emit = E > phi;
+    let html = '<h4>计算：' + m.name + '在 λ = ' + lam + ' nm 下的光电效应</h4>';
+    html += '<ul><li>光子能量：<span class="hl">E = hc/λ = 1239.84/' + lam + ' = ' + E.toFixed(3) + ' eV</span></li>';
+    html += '<li>逸出功：W = ' + phi.toFixed(2) + ' eV</li>';
+    if (!emit) {
+      html += '<li class="warn">E &lt; W，光子能量不足以让电子逸出 → <b>不发生光电效应</b>，全电压范围内电流为零。</li></ul>';
+      html += '红限波长是 ' + thresholdNm(phi).toFixed(1) + ' nm，需要 λ ≤ ' + thresholdNm(phi).toFixed(0) + ' nm 才行。';
+    } else {
+      const Ek = E - phi;
+      html += '<li>最大初动能：E<sub>k,max</sub> = E − W = <span class="hl">' + Ek.toFixed(3) + ' eV</span></li>';
+      html += '<li>遏止电压：U<sub>s</sub> = E<sub>k,max</sub>/e = <span class="hl">' + Ek.toFixed(3) + ' V</span></li>';
+      html += '<li>对应频率：ν = c/λ = ' + (CONST.c / (lam * 1e-9) / 1e14).toFixed(3) + '×10¹⁴ Hz</li></ul>';
+      html += '所以把 U<sub>AK</sub> 反向调到 <b>−' + Ek.toFixed(2) + ' V</b> 时，光电流恰好降为零。';
+    }
+    html += '<div class="act"><button data-act="apply" data-mat="' + matId + '" data-lam="' + lam + '">把这组参数同步到实验台</button></div>';
+    return html;
+  }
+
+  if (t.indexOf('光强') >= 0) {
+    return '<h4>光强与电流</h4>饱和电流 ∝ 光强：当前 ' + state.intensity + '% 对应约 ' + satCurrent().toFixed(2) + ' µA。' +
+      '但遏止电压 U<sub>s</sub> 完全不受光强影响（只要 hν &gt; W）。';
+  }
+  return null;
+}
+
+/* ---------------------------- 引导技能 ---------------------------- */
+function guideText() {
+  const cur = currentTask();
+  const done = TASKS.filter(t => t.check()).map(t => t.title);
+  let html = '<h4>当前应该做什么</h4>';
+  if (done.length) html += '<span class="ok">已完成 ' + done.length + ' 项：</span>' + done.join('；') + '<br><br>';
+  if (cur) {
+    html += '<b>👉 下一步：' + cur.title + '</b><br>' + cur.hint;
+    const extra = {
+      redlimit: '试试把当前 ' + MAT[state.mat].name + ' 的波长拖到 ' + thresholdNm().toFixed(0) + ' nm 以上（红限在 ' + thresholdNm().toFixed(0) + ' nm）。',
+      intensity: '先调好一个能让电子逸出的波长，再在 20%→50%→80%→100% 之间切换，盯住微安表的满偏程度。',
+      measure: '把 U<sub>AK</sub> 一点点往负调，直到电流读数变成 0.00 µA（≤0.5 µA 即可记录）。',
+      fit: '同一材料至少测 5 个波长、跨度 ≥100 nm，然后在「测量数据」页看拟合结果。',
+      evaluate: '点击「测量数据」页底部的「AI 综合评估」，我会从六个维度打分并指出问题。'
+    }[cur.id];
+    if (extra) html += '<br><span style="color:#9fb0cc">' + extra + '</span>';
+  } else {
+    html += '<span class="ok">🎉 五个任务全部完成！</span>可以导出实验报告，或者让我出几道题检验概念掌握情况。' +
+      '<div class="act"><button data-act="evaluate">再评估一次</button><button data-act="quiz">概念测验</button></div>';
+  }
+  html += '<div class="act"><button data-act="auto">AI 帮我找零点</button><button data-act="theory">显示理论参考线</button></div>';
+  return html;
+}
+
+/* ---------------------------- 状态诊断技能 ---------------------------- */
+function diagnoseAnswer() {
+  const res = doFit();
+  const n = state.records.length;
+  let html = '<h4>🔍 实时诊断</h4>';
+  if (!n) {
+    html += '还没有数据。先做这个：' + (currentTask() ? currentTask().hint : '记录遏止电压') +
+      '<div class="act"><button data-act="auto">AI 帮我找零点</button></div>';
+    return html;
+  }
+  const bad = state.records.filter(r => r.q !== 'good');
+  html += '<ul><li>共 ' + n + ' 条记录，有效（电流归零）' + (n - bad.length) + ' 条' + (bad.length ? '，<span class="warn">无效 ' + bad.length + ' 条</span>' : '') + '。</li>';
+  if (res.ok) {
+    html += '<li>拟合 h 误差 <b>' + (res.hErr * 100).toFixed(2) + '%</b>，W 误差 <b>' + (res.phiErr * 100).toFixed(2) + '%</b>，R² = ' + res.fit.r2.toFixed(4) + '。</li>';
+    /* 离群点检测 */
+    const outliers = res.rows.filter(r => Math.abs(r.Us - (res.fit.a * r.nu + res.fit.b)) > Math.max(0.03, 3 * res.rms));
+    if (outliers.length) {
+      html += '<li>离群点：λ = ' + outliers.map(o => o.lambda + ' nm').join('、') +
+        '，偏离拟合直线超过 3σ。建议检查记录时电流是否真的归零。</li>';
+    }
+    html += '<li>波长跨度 ' + (Math.max.apply(null, res.rows.map(r => r.lambda)) - Math.min.apply(null, res.rows.map(r => r.lambda))) + ' nm。</li>';
+  } else {
+    html += '<li class="warn">数据点不足或过于集中，暂时无法拟合。</li>';
+  }
+  html += '</ul>' + '<b>建议：</b>' + nextSuggestion({ hasFit: res.ok, dims: computeEvaluation().dims });
+  html += '<div class="act">' + (bad.length ? '<button data-act="clean">剔除无效点</button>' : '') +
+    '<button data-act="evaluate">完整评估</button></div>';
+  return html;
+}
+
+/* ============================================================================
+ * 三、概念测验（开放式问答评估）
+ * ==========================================================================*/
+const QUIZ = [
+  {
+    q: '把入射光的光强增大一倍（频率不变），<b>饱和光电流</b>和<b>遏止电压</b>各怎么变？为什么？',
+    keys: [
+      { re: /饱和|光电流|电流/, w: 2, tip: '饱和光电流' },
+      { re: /增大|变大|增加|翻倍|变多/, w: 2, tip: '饱和电流增大' },
+      { re: /遏止|截止|us|反向/, w: 1, tip: '遏止电压' },
+      { re: /不变|无关|一样/, w: 2, tip: '遏止电压不变' },
+      { re: /光子数|光量子|电子数/, w: 2, tip: '光子数增多→电子数增多' }
+    ],
+    ref: '饱和光电流增大（光强 ↑ → 单位时间光子数 ↑ → 光电子数 ↑）；遏止电压<b>不变</b>，因为单个光子能量 hν 没变，最大初动能不变。'
+  },
+  {
+    q: '为什么用<b>锌板</b>做光电效应演示时必须用紫外光，而<b>铯</b>用可见光就行？',
+    keys: [
+      { re: /逸出功|脱出功|功函数/, w: 2, tip: '逸出功不同' },
+      { re: /红限|截止频率|阈值/, w: 2, tip: '红限频率' },
+      { re: /锌.*(大|高)|(大|高).*锌/, w: 2, tip: '锌的逸出功更大' },
+      { re: /铯.*(小|低)|(小|低).*铯/, w: 1, tip: '铯的逸出功更小' },
+      { re: /频率|能量|hv|光子/, w: 1, tip: '光子能量需大于逸出功' }
+    ],
+    ref: '锌的逸出功约 4.33 eV，红限 286 nm 在紫外区；铯只有 2.14 eV，红限 579 nm 在可见光区。只有 hν &gt; W 才能逸出。'
+  },
+  {
+    q: '光电子的<b>最大初动能</b>由什么决定？与光强有关吗？',
+    keys: [
+      { re: /频率|波长|hv|光子能量/, w: 3, tip: '由入射光频率决定' },
+      { re: /逸出功|材料/, w: 2, tip: '由材料逸出功决定' },
+      { re: /无关|没有关系|不影响|不变/, w: 2, tip: '与光强无关' },
+      { re: /光强/, w: 1, tip: '提到光强' }
+    ],
+    ref: 'E_k,max = hν − W，只由入射光频率和材料逸出功决定，<b>与光强无关</b>。'
+  },
+  {
+    q: '在 U<sub>s</sub>–ν 图上，直线的<b>斜率</b>和<b>截距</b>分别代表什么物理量？',
+    keys: [
+      { re: /h\/e|普朗克.*比|斜率.*h/, w: 3, tip: '斜率 = h/e' },
+      { re: /普朗克/, w: 1, tip: '普朗克常量' },
+      { re: /逸出功|w\/e|截距.*w/, w: 3, tip: '截距 = −W/e' },
+      { re: /截止|红限|横轴/, w: 1, tip: '横轴截距为红限频率' }
+    ],
+    ref: 'U_s = (h/e)ν − W/e：斜率 = h/e（4.1357×10⁻¹⁵ V·s），纵轴截距 = −W/e，横轴截距 = 红限频率 ν_c。'
+  },
+  {
+    q: '实验中发现电流<b>无法完全降到 0</b>，可能有哪些原因？',
+    keys: [
+      { re: /暗电流|漏电|漏电流|本底/, w: 3, tip: '暗电流/漏电流' },
+      { re: /阳极|反向光电子|反射/, w: 2, tip: '阳极也被光照产生反向电子' },
+      { re: /仪器|精度|分辨|灵敏度/, w: 2, tip: '仪器分辨力限制' },
+      { re: /零点|校准/, w: 1, tip: '零点未校准' }
+    ],
+    ref: '主要有：极间漏电流与暗电流、阳极受光照也发射电子形成反向电流、微安表分辨力与零点漂移。所以判断零点要从正电流一侧逐格逼近。'
+  },
+  {
+    q: '为什么说光电效应"无法用经典波动理论解释"？请至少说出两点。',
+    keys: [
+      { re: /红限|截止频率|频率不够/, w: 3, tip: '红限现象' },
+      { re: /瞬时|延迟|立刻/, w: 2, tip: '瞬时性' },
+      { re: /光强.*无关|与光强无关|动能.*光强/, w: 2, tip: '遏止电压与光强无关' },
+      { re: /一份|量子|不连续|积累/, w: 1, tip: '能量量子化' }
+    ],
+    ref: '① 存在红限：频率不够时再强也没有光电子；② 遏止电压只随频率变化、与光强无关；③ 响应几乎瞬时（&lt;10⁻⁹ s），不需要"积累能量"。'
+  }
+];
+
+function quizStart() {
+  state.quiz = { idx: 0, total: 0, ok: 0, score: null, answered: {}, sum: 0 };
+  AIChat.push('ai', '<h4>📝 随堂测验（共 ' + QUIZ.length + ' 题）</h4>用你自己的话回答即可，我会按"关键概念覆盖度"评分，而不是逐字比对。' +
+    '<div class="act"><button data-act="quizNext">开始第 1 题</button></div>');
+  state.quiz.idx = -1;
+  saveState();
+}
+
+function quizAsk() {
+  const i = state.quiz.idx;
+  if (i < 0) state.quiz.idx = 0;
+  const q = QUIZ[state.quiz.idx];
+  if (!q) return quizFinish();
+  AIChat.push('ai', '<h4>第 ' + (state.quiz.idx + 1) + ' / ' + QUIZ.length + ' 题</h4>' + q.q +
+    '<div class="act"><button data-act="quizSkip">跳过本题</button></div>',
+    { text: q.q, quiz: true });
+}
+
+function quizAnswer(text) {
+  const i = state.quiz.idx;
+  const q = QUIZ[i];
+  if (!q) return;
+  const t = norm(text);
+  let got = 0, total = 0, hit = [], miss = [];
+  q.keys.forEach(k => {
+    total += k.w;
+    if (k.re.test(t) || k.re.test(text)) { got += k.w; hit.push(k.tip); } else { miss.push(k.tip); }
+  });
+  const ratio = total ? got / total : 0;
+  state.quiz.sum += ratio;
+  state.quiz.answered[i] = { ratio: ratio };
+  if (ratio >= 0.5) state.quiz.ok++;
+
+  let html = '<h4>' + (ratio >= 0.8 ? '✅ 很好' : ratio >= 0.5 ? '🟡 基本正确' : '🔴 需要补强') +
+    '　得分 ' + Math.round(ratio * 100) + ' / 100</h4>';
+  if (hit.length) html += '<span class="ok">✔ 已覆盖：</span>' + hit.join('、') + '<br>';
+  if (miss.length) html += '<span class="warn">✘ 未涉及：</span>' + miss.join('、') + '<br>';
+  html += '<b>参考答案：</b>' + q.ref;
+  AIChat.push('ai', html);
+
+  state.quiz.idx++;
+  if (state.quiz.idx >= QUIZ.length) {
+    quizFinish();
+  } else {
+    setTimeout(quizAsk, 420);
+  }
+}
+
+function quizFinish() {
+  const n = QUIZ.length;
+  const score = Math.round((state.quiz.sum / n) * 100);
+  state.quiz.score = score;
+  state.quiz.idx = -1;
+  renderTasks();
+  saveState();
+  AIChat.push('ai', '<h4>📊 测验结束：' + score + ' 分</h4>' +
+    '答对/基本答对 ' + state.quiz.ok + ' / ' + n + ' 题。' +
+    (score >= 85 ? '<span class="ok">概念掌握很扎实，可以进入答辩环节了。</span>'
+      : score >= 60 ? '基本概念清楚，个别点还需要回看「原理图解」页。'
+        : '<span class="warn">建议重新阅读「原理图解」页，特别关注红限与遏止电压的判据。</span>') +
+    '<div class="act"><button data-act="quiz">再来一轮</button><button data-act="evaluate">综合评估</button></div>');
+}
+
+/* ============================================================================
+ * 四、主动感知：根据操作实时插话
+ * ==========================================================================*/
+const lastNudge = {};
+function onEvent(type, data) {
+  const now = nowTs();
+  const cool = ms => {
+    if (lastNudge[type] && now - lastNudge[type] < ms) return false;
+    lastNudge[type] = now; return true;
+  };
+  if (type === 'redlimit' && cool(8000)) {
+    tip('红限到了：光子能量不够，再亮也没有光电子');
+    AIChat.push('ai', '<h4>🌗 你刚刚越过了红限</h4>' +
+      '现在 λ = <span class="hl">' + state.lambda + ' nm</span>，对应光子能量 ' + photonEnergy(state.lambda).toFixed(2) +
+      ' eV，已经小于 ' + MAT[state.mat].name + ' 的逸出功 ' + workFunction().toFixed(2) + ' eV。<br>' +
+      '注意看实验台：<b>光子照在阴极上，但再没有电子飞出来</b>，电流恒为 0。' +
+      '这就是红限——<b>与光强完全无关</b>，把光强拉到 100% 也没用。' +
+      '<div class="act"><button data-act="apply" data-mat="' + state.mat + '" data-lam="' + Math.round(thresholdNm() - 20) + '">退回红限内侧对比</button></div>');
+  }
+  if (type === 'intensity' && cool(12000)) {
+    AIChat.push('ai', '<h4>💡 饱和电流与光强的关系</h4>你已经试过 ' + state.flags.intensitySet.length +
+      ' 档光强。看微安表的满偏程度：<b>光强越大，饱和电流越大</b>；' +
+      '但只要波长不变，<b>让电流归零的那个电压（遏止电压）始终不变</b>。' +
+      '这一"变"一"不变"，正是光的粒子性最直接的证据。');
+  }
+  if (type === 'measure3' && cool(6000)) {
+    AIChat.push('ai', '<h4>👍 已经测到 3 个遏止电压</h4>建议凑到 <b>5–6 个波长、跨度 ≥100 nm</b> 再拟合。' +
+      '波长点越分散，外推截距（逸出功）越准。' +
+      '<div class="act"><button data-act="fit">现在就看看拟合效果</button></div>');
+  }
+  if (type === 'badpoint' && cool(3000)) {
+    const I = Math.abs(currentAt(state.voltage));
+    AIChat.push('ai', '<h4 class="warn">⚠ 这个点的电流没有归零</h4>' +
+      '你记录时电流还有 <b>' + I.toFixed(2) + ' µA</b>，说明反向电压还没到遏止电压，' +
+      '这个点会把拟合直线拉偏。<br>正确做法：继续把 U<sub>AK</sub> 往负方向调，' +
+      '直到读数变成 <b>0.00 µA</b>（≤0.5 µA 就可以记录）。' +
+      '<div class="act"><button data-act="auto">AI 帮我找零点</button><button data-act="clean">剔除无效点</button></div>');
+  }
+  if (type === 'fitok' && cool(2000)) {
+    const res = doFit();
+    if (res.ok) {
+      AIChat.push('ai', '<h4>🎉 拟合成功</h4>' +
+        '实测 h = <span class="hl">' + (res.hExp * 1e34).toFixed(3) + '×10⁻³⁴ J·s</span>（误差 ' + (res.hErr * 100).toFixed(2) + '%），' +
+        'W = <span class="hl">' + res.phiExp.toFixed(3) + ' eV</span>（误差 ' + (res.phiErr * 100).toFixed(2) + '%）。<br>' +
+        '斜率与公认值 ' + CONST.H_OVER_E.toExponential(4) + ' V·s 吻合，说明你的测量已经"称"出了普朗克常量。' +
+        '<div class="act"><button data-act="evaluate">生成完整评估</button></div>');
+    }
+  }
+  saveState();
+}
+
+/* ============================================================================
+ * 五、对话式控制：一句话直接改实验参数
+ * ----------------------------------------------------------------------------
+ * 这是"可对话"的另一半：不只是你问我答，我还能听懂指令去动实验台。
+ * 为避免把"为什么波长调到 600 就没电子？"这类问句误判成指令，
+ * 这里先做问句排除，再要求出现明确的设值动词。
+ * ==========================================================================*/
+function handleCommand(text) {
+  const t = norm(text);
+  /* 问句一律交给问答链路 */
+  if (/^(为什么|怎么|为何|如何|是不是|能不能|能否|是否|什么|哪|谁|几点)/.test(t)) return null;
+  if (/吗|呢/.test(t)) return null;
+
+  const setVerb = /调到|调成|设成|设为|换成|改成|改到|切换到|切到|变成|弄成|拨到|拉到|换到|归零/.test(t);
+
+  /* ---- 纯动作 ---- */
+  if (/^(记录|记录一下|记一下|记下|保存数据|存一下|记录数据)/.test(t)) return 'rec';
+  if (/找零点|自动找|扫描零点|帮我找遏止|定位零点/.test(t)) return 'auto';
+  if (/(打开|显示|开启|看一下).{0,4}(理论|参考线)/.test(t)) return 'theoryon';
+  if (/遮光|关灯|关光源|关闭光源|关掉光源|挡住光/.test(t)) return 'lightoff';
+  if (/开灯|打开光源|开启光源|打开光|见光/.test(t)) return 'lighton';
+
+  /* ---- 材料 ---- */
+  const matId = extractMaterial(text);
+  if (matId && (setVerb || /^(用|换|改|切|试)/.test(t))) return 'mat:' + matId;
+
+  /* ---- 波长 ---- */
+  if (/(波长|λ|纳米|nm)/.test(t) && setVerb) {
+    let m = text.match(/(\d{3}(?:\.\d+)?)\s*(?:nm|纳米|毫微米)/i);
+    if (!m) m = text.match(/(?:波长|λ)[^0-9]{0,6}(\d{3})/);
+    if (m) return 'lambda:' + parseFloat(m[1]);
+  }
+
+  /* ---- 极间电压 ---- */
+  if (/(电压|u_?ak|反向)/i.test(t) && setVerb) {
+    if (/归零|清零|设成零|调到零/.test(t)) return 'volt:0';
+    let m = text.match(/(?:电压|u_?ak)[^0-9\-]{0,10}(-?\d+(?:\.\d+)?)/i);
+    if (!m) m = text.match(/(-?\d+(?:\.\d+)?)\s*(?:v|伏)/i);
+    if (m) return 'volt:' + parseFloat(m[1]);
+  }
+
+  /* ---- 光强 ---- */
+  if (/(光强|亮度)/.test(t) && (setVerb || /[%％]|百分/.test(t))) {
+    if (/最亮|最大|拉满|全开/.test(t)) return 'int:100';
+    if (/最暗|最小|最弱/.test(t)) return 'int:5';
+    let m = text.match(/(\d{1,3})\s*(?:[%％]|百分)/);
+    if (!m) m = text.match(/(?:光强|亮度)[^0-9]{0,6}(\d{1,3})/);
+    if (m) return 'int:' + parseFloat(m[1]);
+  }
+  return null;
+}
+
+/** 把执行结果翻译成一句人话 + 当前现场快照 */
+function commandReply(cmd) {
+  const seg = cmd.split(':');
+  const k = seg[0], v = seg[1];
+  let head = '';
+
+  if (k === 'mat') {
+    applyParams({ mat: v });
+    const nm = MAT[state.mat];
+    head = '阴极已换成 <b>' + nm.name + ' ' + nm.sym + '</b>（逸出功 ' + nm.phi.toFixed(2) + ' eV，红限 ' + thresholdNm().toFixed(0) + ' nm）。';
+  } else if (k === 'lambda') {
+    setLambda(v);
+    head = '入射波长已设为 <b>' + state.lambda + ' nm</b>，光子能量 hν = ' + photonEnergy(state.lambda).toFixed(3) + ' eV。';
+  } else if (k === 'volt') {
+    setVoltage(v);
+    head = '极间电压已设为 <b>U<sub>AK</sub> = ' + (state.voltage >= 0 ? '+' : '−') + Math.abs(state.voltage).toFixed(2) + ' V</b>。';
+  } else if (k === 'int') {
+    setIntensity(v);
+    head = '光强已设为 <b>' + state.intensity + '%</b>，饱和电流约 ' + satCurrent().toFixed(2) + ' µA。';
+  } else if (k === 'rec') {
+    const ok = recordPoint();
+    head = ok ? '好的，已经把这个点记下来了。' : '这个点暂时记录不了（原因见上方提示）。';
+  } else if (k === 'auto') {
+    autoZero();
+    return null;   // autoZero 自己会给出完整的扫描说明
+  } else if (k === 'theoryon') {
+    if (!state.showTheory) $('#btnTheory').click();
+    head = '已打开<b>理论参考线</b>：U_s–ν 图上多出一条绿色理论直线，I–U 图上会标出 −U<sub>s</sub> 的位置。';
+  } else if (k === 'lightoff') {
+    if (state.lightOn) $('#btnLight').click();
+    head = '已<b>遮光</b>。没有光子入射，电流立刻归零——这本身就说明光电流完全由光子驱动。';
+  } else if (k === 'lighton') {
+    if (!state.lightOn) $('#btnLight').click();
+    head = '已<b>打开光源</b>。';
+  }
+
+  const m = MAT[state.mat];
+  const E = photonEnergy(state.lambda), W = m.phi, emit = hasEmission();
+  const I = currentAt(state.voltage);
+  const Us = stoppingVoltage();
+  const tol = recordTol();
+
+  let hint = '';
+  if (!state.lightOn) hint = '当前处于遮光状态，打开光源才能看到光电子。';
+  else if (!emit) {
+    hint = '⚠ 现在 <b>hν = ' + E.toFixed(2) + ' eV &lt; W = ' + W.toFixed(2) + ' eV</b>，没有光电子逸出，电流恒为 0。' +
+      '这就是红限——把波长调到 <b>≤ ' + thresholdNm().toFixed(0) + ' nm</b> 才会重新出现电流。';
+  } else if (Math.abs(I) <= tol) {
+    hint = '✓ 电流已归零（' + I.toFixed(2) + ' µA），现在可以记录这个遏止电压了。';
+  } else if (I < 0) {
+    hint = '已经<b>越过遏止电压</b>，电流反向（' + I.toFixed(2) + ' µA）。把电压往回调一点，回到 0 附近记录更准。';
+  } else {
+    hint = '当前电流 <b>' + I.toFixed(2) + ' µA</b>。把 U<sub>AK</sub> 调到约 <b>−' + Us.toFixed(2) + ' V</b> 时光电流会正好归零。';
+  }
+
+  return head + '<br>' + hint +
+    '<span class="fx">' + m.name + '　λ=' + state.lambda + ' nm　hν=' + E.toFixed(2) + ' eV' +
+    (emit ? '　E_k,max=' + (E - W).toFixed(2) + ' eV　U_s=' + Us.toFixed(2) + ' V' : '') +
+    '<br>光强 ' + state.intensity + '%　U_AK=' + (state.voltage >= 0 ? '+' : '−') + Math.abs(state.voltage).toFixed(2) +
+    ' V　I=' + I.toFixed(2) + ' µA</span>' +
+    '<div class="act"><button data-act="record">记录这个点</button><button data-act="auto">AI 找零点</button><button data-act="evaluate">评估数据</button></div>';
+}
+
+/* ============================================================================
+ * 六、主入口：一句输入如何被理解
+ * ==========================================================================*/
+function ask(text) {
+  text = String(text || '').trim();
+  if (!text) return;
+  AIChat.push('me', esc(text), { text: text });
+  const t = norm(text);
+
+  /* ---- 1) 确定性技能：这些必须用真实数据算，永远本地处理 ---- */
+  if (/评估|打分|评分|多少分|看看我的|诊断|问题在哪|改进/.test(t)) {
+    AIChat.typing(true);
+    setTimeout(() => { AIChat.typing(false); diagnoseAnswerSafe(); }, 380);
+    return;
+  }
+  if (/考考|测验|出题|测试我|考试/.test(t)) { quizStart(); return; }
+  if (state.quiz.idx >= 0 && QUIZ[state.quiz.idx]) {
+    /* 测验进行中：允许随时退出，也允许直接下指令（不会被当成答案） */
+    if (/退出|不测了|结束测验|取消测验|别测了/.test(t)) {
+      AIChat.push('ai', '好，先不测了。随时说「考考我」再开始。');
+      state.quiz.idx = -1; saveState();
+      return;
+    }
+    const quickCmd = handleCommand(text);
+    if (quickCmd && text.length <= 18) {
+      state.quiz.idx = -1;
+      AIChat.push('ai', '<span style="color:#9fb0cc">（已暂停测验，先帮你调参数。说「考考我」可以继续。）</span>');
+      const r = commandReply(quickCmd);
+      if (r) AIChat.push('ai', r);
+      return;
+    }
+    quizAnswer(text);
+    return;
+  }
+  if (/你好|hi|hello|在吗|嗨/.test(t) && t.length < 8) {
+    AIChat.push('ai', '你好！我是这个光电效应实验室的 AI 导师。你可以让我<b>解释原理</b>、<b>现场计算</b>（比如"365nm 锌的遏止电压"）、<b>指导操作</b>，或者<b>评估你的实验数据</b>。');
+    return;
+  }
+  if (/谢谢|感谢|thx/.test(t) && t.length < 8) {
+    AIChat.push('ai', '不客气～ 需要的话我可以帮你检查数据质量，或者出几道题巩固概念。');
+    return;
+  }
+  if (/你是谁|你是什么|什么模型|ai吗/.test(t)) {
+    AIChat.push('ai', '<h4>我的构成</h4>我是这个页面内置的<b>轻量化物理 AI 引擎</b>：一个知识库 + 意图路由 + 现场物理计算 + 实验状态感知模块，全部离线运行在浏览器里。' +
+      '如果你本机部署了 Ollama 之类的本地大模型，可以在「设置」里接入，让我具备更强的自由对话能力。' +
+      '<br><span style="color:#9fb0cc">注意：我不是通用聊天机器人，我的优势是<b>知道你此刻的实验参数</b>，能算出真实数字。</span>');
+    return;
+  }
+
+  /* ---- 2) 对话式控制：用一句自然语言直接改实验参数 ---- */
+  const cmd = handleCommand(text);
+  if (cmd) { AIChat.push('ai', commandReply(cmd)); return; }
+
+  /* ---- 3) 计算类问题（含具体参数） ---- */
+  const wantCalc = /多少|算|计算|求|有多大|等于|是多少|怎么变|会变/.test(t) ||
+    (extractLambda(text) !== null && /(遏止|红限|动能|能量|电流)/.test(t));
+  if (wantCalc) {
+    const c = computeAnswer(text);
+    if (c) { AIChat.push('ai', c); return; }
+  }
+
+  /* ---- 4) 指导 / 诊断 ---- */
+  if (/下一步|接下来|然后|怎么测|如何测|教我|指导|步骤|该做|做什么/.test(t)) {
+    AIChat.push('ai', guideText()); return;
+  }
+
+  /* ---- 5) 本地知识库 ---- */
+  const kb = matchKB(text);
+  if (kb) { AIChat.push('ai', kb.body()); return; }
+
+  /* ---- 6) 无命中：交给大模型通道（若已配置），否则给出可问的方向 ---- */
+  if (state.llm.mode !== 'builtin') {
+    askLLM(text);
+    return;
+  }
+  AIChat.push('ai', '<h4>这个问题我暂时没有把握</h4>' +
+    '我的离线知识库专注于光电效应。你可以换个问法，或者试试这些方向：' +
+    '<ul><li>「365 nm 照锌，遏止电压是多少」</li><li>「为什么有红限」</li><li>「帮我看看数据」</li><li>「考考我」</li></ul>' +
+    '也可以在「设置」页把 AI 通道切到<b>云端 API</b> 或<b>本地 LLM</b>，我就能回答更开放的问题。');
+}
+
+function diagnoseAnswerSafe() {
+  try { AIChat.push('ai', diagnoseAnswer()); }
+  catch (e) { AIChat.push('ai', '数据还在准备中，先记录几个点吧。'); }
+}
+
+/* ============================================================================
+ * 六、可选：本地 LLM 通道（OpenAI 兼容协议）
+ * ==========================================================================*/
+function buildSystemPrompt() {
+  const res = doFit();
+  const ctx = {
+    实验: '光电效应虚拟仿真',
+    阴极材料: MAT[state.mat].name + '(' + state.mat + ')',
+    逸出功_eV: workFunction(),
+    红限_nm: +thresholdNm().toFixed(1),
+    入射波长_nm: state.lambda,
+    光子能量_eV: +photonEnergy(state.lambda).toFixed(3),
+    光强百分比: state.intensity,
+    极间电压_V: state.voltage,
+    光电流_uA: +currentAt(state.voltage).toFixed(2),
+    遏止电压_V: hasEmission() ? +stoppingVoltage().toFixed(3) : null,
+    测量点数: state.records.length,
+    拟合: res.ok ? { h相对误差: +(res.hErr * 100).toFixed(2) + '%', W相对误差: +(res.phiErr * 100).toFixed(2) + '%' } : '未完成拟合'
+  };
+  return '你是一位大学物理实验课的助教，负责指导学生完成「光电效应」虚拟仿真实验。\n' +
+    '要求：\n1. 用中文回答，简洁、准确，不超过 220 字；\n' +
+    '2. 涉及数值时必须使用下方"实验状态"中的真实数据，不要编造；\n' +
+    '3. 物理规律以爱因斯坦光电方程 hν = W + E_k,max 与 eU_s = E_k,max 为准；\n' +
+    '4. 若学生问操作，请给出具体到滑块/按钮的步骤；\n' +
+    '5. 不要输出 Markdown 标题，可以用短句和换行；\n' +
+    '6. 学生可以用一句话直接指挥实验台（例如"把波长调到 300nm""换成锌"），指令由本地解析器执行；' +
+    '你只需说明为什么建议这组参数，或解释执行后的现象；\n' +
+    '7. 不确定就直说不知道，绝不编造实验数据。\n\n实验状态：' + JSON.stringify(ctx, null, 0);
+}
+
+function llmHistory() {
+  const out = [];
+  state.chat.slice(-8).forEach(m => {
+    if (!m.text) return;
+    out.push({ role: m.role === 'me' ? 'user' : 'assistant', content: m.text });
+  });
+  return out;
+}
+
+async function askLLM(text) {
+  if (state.llmBusy) { AIChat.push('ai', '上一条还在生成中，稍等一下～'); return; }
+  if (state.llm.mode === 'cloud' && !state.llm.key) {
+    AIChat.push('ai', '<h4>还差一个 API Key</h4>你选择了<b>云端 API</b>通道，但还没有填写密钥。' +
+      '打开「设置」→ AI 通道 → 填入你自己的 Key，点「测试连接」即可。<br>' +
+      '<span style="color:#9fb0cc">如果不方便配置，切回「内置引擎」也一样能讲解、计算、诊断和评分——只是开放话题的自由度略低。</span>' +
+      '<div class="act"><button data-act="theory">先看看内置引擎能做什么</button></div>');
+    return;
+  }
+  state.llmBusy = true;
+  AIChat.typing(true);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 30000);
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (state.llm.key) headers['Authorization'] = 'Bearer ' + state.llm.key;
+    const body = {
+      model: state.llm.model || 'deepseek-chat',
+      messages: [{ role: 'system', content: buildSystemPrompt() }].concat(llmHistory(), [{ role: 'user', content: text }]),
+      temperature: 0.4,
+      stream: false,
+      max_tokens: 700
+    };
+    const r = await fetch(state.llm.url, { method: 'POST', headers: headers, body: JSON.stringify(body), signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!r.ok) {
+      if (r.status === 401 || r.status === 403) throw new Error('鉴权失败（' + r.status + '），请检查 API Key 是否正确');
+      throw new Error('HTTP ' + r.status);
+    }
+    const j = await r.json();
+    const content = j && j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : '';
+    if (!content) throw new Error('返回内容为空');
+    AIChat.typing(false);
+    AIChat.push('ai', mdLite(content), { text: content });
+    state.llm.ready = true;
+    setEnginePill();
+    saveState();
+  } catch (e) {
+    clearTimeout(timer);
+    AIChat.typing(false);
+    state.llm.ready = false;
+    setEnginePill();
+    const kb = matchKB(text);
+    const why = e.name === 'AbortError' ? '请求超时' : (/Failed to fetch|NetworkError|Load failed/i.test(e.message)
+      ? '网络不通或被浏览器拦截（跨域/证书）' : e.message);
+    AIChat.push('ai', '<span class="warn">大模型通道连接失败（' + esc(why) + '），已自动回退到内置引擎。</span><br>' +
+      (kb ? kb.body() : '内置引擎也没把握回答这个问题。<br>可检查：「设置」里的接口地址、模型名称、API Key；本地 Ollama 需把 OLLAMA_ORIGINS 设为 * 才允许网页跨域。<br>或直接问我光电效应相关的问题。'));
+  } finally {
+    state.llmBusy = false;
+  }
+}
+
+async function testLLM() {
+  const st = $('#llmStatus');
+  if (!st) return;
+  if (state.llm.mode === 'builtin') {
+    st.textContent = '当前使用内置引擎，无需连接。切到「云端 API」或「本地 LLM」后再测试。';
+    st.style.color = '#9fb0cc';
+    return;
+  }
+  if (!state.llm.url) {
+    st.textContent = '请先填写接口地址（OpenAI 兼容的 /chat/completions 端点）';
+    st.style.color = '#ff8f9f';
+    return;
+  }
+  st.textContent = '正在连接 ' + state.llm.url + ' …';
+  st.style.color = '#9fb0cc';
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 15000);
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (state.llm.key) headers['Authorization'] = 'Bearer ' + state.llm.key;
+    const r = await fetch(state.llm.url, {
+      method: 'POST', headers: headers, signal: ctrl.signal,
+      body: JSON.stringify({
+        model: state.llm.model || 'deepseek-chat',
+        messages: [{ role: 'user', content: '只回复两个字：可用' }],
+        temperature: 0, max_tokens: 16, stream: false
+      })
+    });
+    clearTimeout(timer);
+    if (!r.ok) {
+      if (r.status === 401) throw new Error('API Key 无效或未填写（401）');
+      if (r.status === 402) throw new Error('账户余额不足（402）');
+      if (r.status === 404) throw new Error('模型名或地址不存在（404）');
+      throw new Error('HTTP ' + r.status);
+    }
+    const j = await r.json();
+    const txt = j.choices && j.choices[0] ? j.choices[0].message.content : '';
+    st.textContent = '✓ 连接成功：' + String(txt).slice(0, 40) + '　（后续对话将优先由该通道回答）';
+    st.style.color = '#5fe0b5';
+    state.llm.ready = true;
+    setEnginePill(); saveState();
+  } catch (e) {
+    clearTimeout(timer);
+    const msg = e.name === 'AbortError' ? '超时（15 s 无响应）'
+      : (/Failed to fetch|NetworkError|Load failed/i.test(e.message)
+        ? '无法访问该地址（网络不通，或被浏览器的跨域策略拦截）' : e.message);
+    st.textContent = '✗ 连接失败：' + msg + '。可先切回「内置引擎」，功能不受影响。';
+    st.style.color = '#ff8f9f';
+    state.llm.ready = false;
+    setEnginePill();
+  }
+}
+
+function setEnginePill() {
+  const pill = $('#aiEnginePill');
+  const txt = $('#aiEngineTxt');
+  if (!pill || !txt) return;
+  const mode = state.llm.mode || 'builtin';
+  pill.classList.toggle('warn', mode !== 'builtin' && !state.llm.ready);
+  if (mode === 'builtin') txt.textContent = '内置 AI 引擎 · 就绪';
+  else if (mode === 'cloud') txt.textContent = state.llm.ready ? '云端 API · 已连接' : '云端 API · 待连接';
+  else txt.textContent = state.llm.ready ? '本地 LLM · 已连接' : '本地 LLM · 待连接';
+}
+
+/* ---------------------------- 文本 → 轻量 HTML ---------------------------- */
+function mdLite(s) {
+  let t = esc(String(s || ''));
+  t = t.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  t = t.replace(/`([^`]+)`/g, '<code>$1</code>');
+  t = t.replace(/\n{2,}/g, '<br><br>').replace(/\n/g, '<br>');
+  return t;
+}
+
+/* ---------------------------- 语音朗读 ---------------------------- */
+function speak(html) {
+  if (!state.tts || !window.speechSynthesis) return;
+  try {
+    const div = document.createElement('div');
+    div.innerHTML = html;
+    let txt = (div.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!txt || txt.length < 6) return;
+    if (txt.length > 220) txt = txt.slice(0, 220) + '…';
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt);
+    u.lang = 'zh-CN';
+    u.rate = 1.05;
+    u.pitch = 1;
+    speechSynthesis.speak(u);
+  } catch (e) { /* 某些浏览器不支持，忽略 */ }
+}
+
+/* ============================================================================
+ * 光电效应 · AI 虚拟仿真实验平台　启动层（boot.js）
+ * ----------------------------------------------------------------------------
+ * 初始化顺序、动画主循环、尺寸自适应、输入框绑定。
+ * ==========================================================================*/
+
+function bootInit() {
+  /* 1. 读取本地进度 */
+  loadState();
+
+  /* 2. 渲染静态控件 */
+  renderMatChips();
+  renderMatTable();
+  syncControls();
+
+  /* 3. 画布 */
+  Scene.attach($('#stage'));
+  Scene.lite = !!state.lite;
+  Meter.attach($('#meter'));
+
+  /* 4. AI 对话 */
+  AIChat.init();
+  AIChat.restore();
+
+  /* 5. 事件与数据 */
+  bindEvents();
+  renderTable();
+  renderTasks();
+  setTab('chat');
+
+  /* 6. 首次提示 */
+  if (state.chat.length <= 1) tip('提示：把 U_AK 调低，观察光电流何时衰减到零', 6000);
+
+  /* 7. 页脚文件大小 */
+  const fs = $('#fileSize');
+  if (fs) fs.textContent = BUILD_SIZE;
+
+  /* 8. 输入框 */
+  const form = $('#composer');
+  const input = $('#chatInput');
+  if (form) {
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const v = input.value.trim();
+      if (!v) return;
+      input.value = '';
+      ask(v);
+    });
+  }
+  if (input) {
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault();
+        const v = input.value.trim();
+        if (!v) return;
+        input.value = '';
+        ask(v);
+      }
+    });
+  }
+  window.addEventListener('beforeunload', saveState);
+
+  /* 9. 自适应 */
+  const ro = window.ResizeObserver ? new ResizeObserver(() => {
+    Scene.resize();
+    Meter.resize();
+    clearTimeout(bootInit._rt);
+    bootInit._rt = setTimeout(refreshCharts, 80);
+  }) : null;
+  if (ro) {
+    const sb = $('#stageBody'); if (sb) ro.observe(sb);
+    const sc = $('.side-card'); if (sc) ro.observe(sc);
+  }
+
+  /* 10. 主循环 */
+  let last = performance.now(), hudAcc = 0, alive = true;
+  function loop(now) {
+    if (!alive) return;
+    const dt = Math.min(0.06, (now - last) / 1000);
+    last = now;
+    if (!document.hidden) {
+      Scene.frame(dt);
+      Meter.update(dt);
+      hudAcc += dt;
+      if (hudAcc > 0.12) { hudAcc = 0; updateHUD(); }
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  /* 11. 首次进入引导 */
+  setTimeout(() => {
+    if (state.chat.length <= 2) {
+      AIChat.push('ai', '💡 <b>建议路线</b>：① 先拖波长找到红限 → ② 固定波长变光强，看饱和电流 → ③ 把 U<sub>AK</sub> 调负找零点并记录 → ④ 换 5 个波长重复 → ⑤ 让我评估。' +
+        '<div class="act"><button data-act="quizNext">直接开始测验</button><button data-act="auto">AI 帮我找零点</button></div>');
+    }
+  }, 2600);
+}
+
+/* 全局异常兜底：任何渲染错误都不应让整个实验台停摆 */
+window.addEventListener('error', function (e) {
+  const p = $('#aiEnginePill');
+  if (p) { p.classList.add('warn'); const t = $('#aiEngineTxt'); if (t) t.textContent = '运行异常（已降级）'; }
+  console.error('[PE-SIM]', e.message);
+});
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootInit);
+} else {
+  bootInit();
+}
+
+</script>
+</body>
+</html>
